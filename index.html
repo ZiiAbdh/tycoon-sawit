@@ -1,0 +1,3137 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Tycoon Sawit - Sawit Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --cream: #F7F3E9;
+      --cream-dark: #EAE2CE;
+      --grass: #9DC08B;
+      --grass-dark: #7FA76D;
+      --soil: #C69C6D;
+      --soil-dark: #9E7447;
+      --forest: #2D4A22;
+      --forest-light: #3F6630;
+      --gold: #E6A832;
+      --gold-dark: #B57D14;
+      --text: #24331C;
+      --text-soft: #4F6346;
+      --border: #CBBFA6;
+      --danger: #C2410C;
+      --success: #2F7D4E;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: 'Nunito', 'Segoe UI', sans-serif;
+      background-color: var(--grass);
+      color: var(--text);
+      user-select: none;
+    }
+
+    button, input, select {
+      font-family: inherit;
+      color: var(--text);
+    }
+
+    button {
+      cursor: pointer;
+      min-height: 44px;
+      min-width: 44px;
+      border-radius: 12px;
+      border: 2px solid var(--forest);
+      background-color: var(--cream);
+      font-weight: 800;
+      font-size: 14px;
+      padding: 8px 14px;
+      transition: transform 0.1s ease, background-color 0.15s ease;
+    }
+
+    button:hover:not(:disabled) {
+      background-color: var(--cream-dark);
+    }
+
+    button:active:not(:disabled) {
+      transform: scale(0.96);
+    }
+
+    button:focus-visible, input:focus-visible, select:focus-visible {
+      outline: 3px solid var(--gold);
+      outline-offset: 2px;
+    }
+
+    button:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background-color: var(--gold);
+      color: #1F1605;
+      border-color: var(--gold-dark);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background-color: #D49622;
+    }
+
+    .btn-success {
+      background-color: var(--forest);
+      color: #FFFFFF;
+      border-color: #1D3316;
+    }
+
+    .btn-success:hover:not(:disabled) {
+      background-color: var(--forest-light);
+    }
+
+    .btn-danger {
+      background-color: var(--danger);
+      color: #FFFFFF;
+      border-color: #7C2D12;
+    }
+
+    .btn-danger:hover:not(:disabled) {
+      background-color: #9A3412;
+    }
+
+    .btn-admin-server {
+      background-color: #E6A832;
+      color: #1F1605;
+      border: 3px solid #92400E;
+      box-shadow: 0 0 0 3px #FEF3C7;
+      animation: pulseGold 1.6s infinite;
+    }
+
+    @keyframes pulseGold {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.04); }
+    }
+
+    /* Layar Login & Daftar */
+    #auth-screen {
+      position: fixed;
+      inset: 0;
+      background-color: var(--grass);
+      background-image: radial-gradient(var(--grass-dark) 2px, transparent 2px);
+      background-size: 28px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+      overflow-y: auto;
+    }
+
+    .auth-card {
+      width: 100%;
+      max-width: 720px;
+      background-color: var(--cream);
+      border: 4px solid var(--forest);
+      border-radius: 22px;
+      padding: 20px;
+      box-shadow: 0 12px 0 rgba(45, 74, 34, 0.22);
+      max-height: 94vh;
+      overflow-y: auto;
+    }
+
+    .brand-header {
+      text-align: center;
+      margin-bottom: 14px;
+    }
+
+    .brand-badge {
+      display: inline-block;
+      background-color: var(--cream-dark);
+      border: 2px solid var(--forest);
+      color: var(--forest);
+      font-size: 12px;
+      font-weight: 900;
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+
+    .brand-header h1 {
+      font-size: 30px;
+      font-weight: 900;
+      color: var(--forest);
+      line-height: 1.1;
+    }
+
+    .brand-header p {
+      font-size: 14px;
+      color: var(--text-soft);
+      margin-top: 4px;
+      font-weight: 700;
+    }
+
+    .auth-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .auth-tab.active {
+      background-color: var(--forest);
+      color: #FFFFFF;
+    }
+
+    .setup-grid {
+      display: grid;
+      grid-template-columns: 195px 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    @media (max-width: 620px) {
+      .setup-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .preview-box {
+      background-color: var(--grass);
+      border: 3px solid var(--forest);
+      border-radius: 16px;
+      padding: 14px;
+      text-align: center;
+    }
+
+    .preview-box svg {
+      width: 120px;
+      height: 120px;
+      display: block;
+      margin: 0 auto;
+    }
+
+    .preview-name {
+      margin-top: 8px;
+      background-color: var(--cream);
+      border: 2px solid var(--forest);
+      border-radius: 10px;
+      padding: 4px 8px;
+      font-weight: 800;
+      font-size: 13px;
+      word-break: break-word;
+    }
+
+    .admin-tag {
+      display: inline-block;
+      background-color: var(--gold);
+      color: #1F1605;
+      font-size: 11px;
+      font-weight: 900;
+      padding: 1px 6px;
+      border-radius: 6px;
+      margin-right: 4px;
+      border: 1px solid var(--gold-dark);
+    }
+
+    .form-group {
+      margin-bottom: 10px;
+    }
+
+    .form-group label {
+      display: block;
+      font-weight: 800;
+      font-size: 13px;
+      margin-bottom: 4px;
+      color: var(--text);
+    }
+
+    .text-input, .select-input {
+      width: 100%;
+      min-height: 44px;
+      padding: 8px 12px;
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      background-color: #FFFFFF;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .swatch-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .swatch-btn {
+      width: 44px;
+      height: 44px;
+      min-width: 44px;
+      min-height: 44px;
+      padding: 0;
+      border-radius: 50%;
+      border: 3px solid var(--cream);
+      box-shadow: 0 0 0 2px var(--border);
+    }
+
+    .swatch-btn.active {
+      box-shadow: 0 0 0 3px var(--forest);
+      transform: scale(1.08);
+    }
+
+    .hat-row {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .hat-btn.active {
+      background-color: var(--gold);
+      color: #1F1605;
+      border-color: var(--gold-dark);
+    }
+
+    .status-msg {
+      font-size: 13px;
+      font-weight: 800;
+      padding: 10px 12px;
+      border-radius: 12px;
+      margin-bottom: 10px;
+      display: none;
+    }
+
+    .status-msg.error {
+      display: block;
+      background-color: #FEE2E2;
+      color: #991B1B;
+      border: 2px solid #F87171;
+    }
+
+    .status-msg.info {
+      display: block;
+      background-color: #FEF3C7;
+      color: #78350F;
+      border: 2px solid var(--gold);
+    }
+
+    .status-msg.ok {
+      display: block;
+      background-color: #DCFCE7;
+      color: #166534;
+      border: 2px solid #4ADE80;
+    }
+
+    /* Area Game Utama */
+    #game-wrapper {
+      position: fixed;
+      inset: 0;
+      display: none;
+      background-color: var(--grass-dark);
+    }
+
+    #game-svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      touch-action: none;
+      cursor: pointer;
+    }
+
+    /* HUD */
+    .hud-top-left {
+      position: fixed;
+      top: 10px;
+      left: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      z-index: 20;
+      max-width: calc(100vw - 250px);
+    }
+
+    .hud-pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .hud-pill {
+      background-color: var(--cream);
+      border: 3px solid var(--forest);
+      border-radius: 14px;
+      padding: 5px 11px;
+      font-weight: 800;
+      font-size: 13px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 3px 0 rgba(45, 74, 34, 0.18);
+      min-height: 44px;
+    }
+
+    .hud-cash {
+      color: #78350F;
+      background-color: #FEF3C7;
+      border-color: var(--gold-dark);
+    }
+
+    .hud-server-pill {
+      background-color: #E7F3E2;
+      color: var(--forest);
+    }
+
+    .hud-server-pill.admin-room {
+      background-color: #FEF3C7;
+      border-color: var(--gold-dark);
+      color: #78350F;
+    }
+
+    .hud-top-right {
+      position: fixed;
+      top: 10px;
+      right: 10px;
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 8px;
+    }
+
+    .leaderboard-card {
+      width: 235px;
+      background-color: var(--cream);
+      border: 3px solid var(--forest);
+      border-radius: 16px;
+      padding: 10px;
+      box-shadow: 0 4px 0 rgba(45, 74, 34, 0.18);
+    }
+
+    .leaderboard-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-weight: 900;
+      font-size: 14px;
+      color: var(--forest);
+      margin-bottom: 6px;
+    }
+
+    .lb-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .lb-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 4px 8px;
+      border-radius: 8px;
+      background-color: var(--cream-dark);
+    }
+
+    .lb-item.me {
+      background-color: #FEF3C7;
+      border: 1.5px solid var(--gold-dark);
+    }
+
+    #announcement-banner {
+      position: fixed;
+      top: 76px;
+      left: 50%;
+      transform: translateX(-50%);
+      background-color: #FEF3C7;
+      border: 3px solid var(--gold-dark);
+      color: var(--text);
+      padding: 10px 18px;
+      border-radius: 16px;
+      font-weight: 900;
+      font-size: 14px;
+      z-index: 40;
+      box-shadow: 0 6px 0 rgba(45, 74, 34, 0.22);
+      display: none;
+      text-align: center;
+      max-width: 90vw;
+    }
+
+    /* D-Pad HP */
+    #dpad-container {
+      position: fixed;
+      bottom: 14px;
+      left: 14px;
+      z-index: 20;
+      display: none;
+      grid-template-columns: repeat(3, 50px);
+      grid-template-rows: repeat(3, 50px);
+      gap: 4px;
+    }
+
+    #dpad-container.visible {
+      display: grid;
+    }
+
+    .dpad-btn {
+      width: 50px;
+      height: 50px;
+      padding: 0;
+      font-size: 18px;
+      background-color: rgba(247, 243, 233, 0.94);
+    }
+
+    /* Chat & Emoji */
+    .hud-bottom-right {
+      position: fixed;
+      bottom: 14px;
+      right: 14px;
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 8px;
+      max-width: calc(100vw - 28px);
+    }
+
+    .emoji-bar {
+      display: flex;
+      gap: 6px;
+      background-color: var(--cream);
+      border: 3px solid var(--forest);
+      border-radius: 16px;
+      padding: 5px;
+      box-shadow: 0 4px 0 rgba(45, 74, 34, 0.18);
+    }
+
+    .emoji-btn {
+      min-width: 44px;
+      min-height: 44px;
+      padding: 0;
+      font-size: 20px;
+      border-radius: 10px;
+      border-color: var(--border);
+    }
+
+    .chat-box {
+      width: 280px;
+      max-width: 85vw;
+      background-color: var(--cream);
+      border: 3px solid var(--forest);
+      border-radius: 16px;
+      padding: 8px;
+      box-shadow: 0 4px 0 rgba(45, 74, 34, 0.18);
+    }
+
+    .chat-messages {
+      height: 100px;
+      overflow-y: auto;
+      font-size: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-bottom: 6px;
+      padding-right: 4px;
+    }
+
+    .chat-line {
+      background-color: var(--cream-dark);
+      padding: 4px 8px;
+      border-radius: 8px;
+      word-break: break-word;
+      font-weight: 700;
+    }
+
+    .chat-form {
+      display: flex;
+      gap: 6px;
+    }
+
+    .chat-form input {
+      flex: 1;
+      min-height: 44px;
+      padding: 6px 10px;
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      background-color: #FFFFFF;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(36, 51, 28, 0.58);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 60;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 680px;
+      max-height: 90vh;
+      background-color: var(--cream);
+      border: 4px solid var(--forest);
+      border-radius: 22px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 12px 0 rgba(36, 51, 28, 0.28);
+    }
+
+    .modal-header {
+      background-color: var(--cream-dark);
+      border-bottom: 3px solid var(--border);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .modal-header h2 {
+      font-size: 19px;
+      font-weight: 900;
+      color: var(--forest);
+    }
+
+    .modal-body {
+      padding: 16px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .tab-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .tab-btn.active {
+      background-color: var(--forest);
+      color: #FFFFFF;
+    }
+
+    .item-card {
+      background-color: #FFFFFF;
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .item-info {
+      flex: 1;
+      min-width: 180px;
+    }
+
+    .item-title {
+      font-weight: 900;
+      font-size: 15px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .item-desc {
+      font-size: 13px;
+      color: var(--text-soft);
+      margin-top: 3px;
+      font-weight: 700;
+    }
+
+    .rarity-badge {
+      font-size: 11px;
+      font-weight: 900;
+      padding: 2px 8px;
+      border-radius: 999px;
+      color: #FFFFFF;
+    }
+
+    .r-Common { background-color: #6B7280; }
+    .r-Uncommon { background-color: #2F7D4E; }
+    .r-Rare { background-color: #2563EB; }
+    .r-Epic { background-color: #7C3AED; }
+    .r-Legendary { background-color: #D97706; }
+    .r-Mythical { background-color: #DC2626; }
+    .r-Secret { background-color: #1F2937; }
+    .r-Eternal { background-color: #0F766E; }
+    .r-Divine { background-color: #B45309; border: 1.5px solid #FDE68A; }
+
+    .checkbox-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+      gap: 8px;
+    }
+
+    .check-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background-color: #FFFFFF;
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .check-item input {
+      width: 20px;
+      height: 20px;
+      cursor: pointer;
+    }
+
+    #toast-container {
+      position: fixed;
+      bottom: 84px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      z-index: 80;
+      pointer-events: none;
+      width: max-content;
+      max-width: 90vw;
+    }
+
+    .toast {
+      background-color: var(--forest);
+      color: var(--cream);
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-weight: 800;
+      font-size: 14px;
+      text-align: center;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.22);
+    }
+
+    pre.sql-box {
+      background-color: #24331C;
+      color: #F7F3E9;
+      padding: 12px;
+      border-radius: 12px;
+      font-size: 12px;
+      overflow-x: auto;
+      user-select: text;
+      line-height: 1.5;
+    }
+
+    @media (max-width: 640px) {
+      .hud-top-left { max-width: calc(100vw - 20px); }
+      .leaderboard-card { width: 185px; }
+      .hud-pill { font-size: 12px; padding: 4px 9px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- LAYAR LOGIN & DAFTAR AKUN -->
+  <div id="auth-screen">
+    <div class="auth-card">
+      <div class="brand-header">
+        <div class="brand-badge">SAWIT STUDIO</div>
+        <h1>Tycoon Sawit</h1>
+        <p>Masuk atau daftar akun dulu supaya kebun dan uangmu bisa tersimpan aman!</p>
+      </div>
+
+      <div class="auth-tabs">
+        <button type="button" class="auth-tab active" id="tab-login">Masuk (Login)</button>
+        <button type="button" class="auth-tab" id="tab-register">Daftar Akun Baru</button>
+      </div>
+
+      <div class="setup-grid">
+        <div class="preview-box">
+          <svg id="preview-svg" viewBox="0 0 100 100" aria-label="Preview Karakter Petani"></svg>
+          <div class="preview-name" id="preview-name-label">Petani Baru</div>
+        </div>
+
+        <div>
+          <div class="form-group">
+            <label for="auth-username">Username</label>
+            <input id="auth-username" class="text-input" type="text" maxlength="16" placeholder="Contoh: ahmad atau syedow" autocomplete="username" />
+          </div>
+
+          <div class="form-group">
+            <label for="auth-password">Password</label>
+            <input id="auth-password" class="text-input" type="password" maxlength="24" placeholder="Tulis password rahasiamu" autocomplete="current-password" />
+          </div>
+
+          <div id="register-custom-fields" style="display:none;">
+            <div class="form-group">
+              <label>Pilih Warna Baju</label>
+              <div class="swatch-row" id="shirt-swatches"></div>
+            </div>
+
+            <div class="form-group">
+              <label>Pilih Topi</label>
+              <div class="hat-row" id="hat-styles"></div>
+            </div>
+
+            <div class="form-group">
+              <label>Warna Topi</label>
+              <div class="swatch-row" id="hat-swatches"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="auth-status" class="status-msg" style="margin-top:10px;"></div>
+
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:10px;">
+        <button type="button" id="btn-auth-submit" class="btn-primary" style="flex:1; font-size:16px; padding:12px;">
+          Masuk & Main!
+        </button>
+        <button type="button" id="btn-open-sb-setup">Setup Online (Supabase)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- AREA GAME UTAMA -->
+  <div id="game-wrapper">
+    <svg id="game-svg" viewBox="0 0 1200 750" preserveAspectRatio="xMidYMid slice">
+      <defs>
+        <radialGradient id="lamp-glow" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#FDE68A" stop-opacity="0.9" />
+          <stop offset="100%" stop-color="#E6A832" stop-opacity="0" />
+        </radialGradient>
+        <radialGradient id="giant-glow" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#FDE047" stop-opacity="0.95" />
+          <stop offset="100%" stop-color="#E6A832" stop-opacity="0" />
+        </radialGradient>
+        <pattern id="grass-pat" width="60" height="60" patternUnits="userSpaceOnUse">
+          <rect width="60" height="60" fill="#9DC08B" />
+          <circle cx="15" cy="18" r="2.5" fill="#8BB378" />
+          <circle cx="45" cy="42" r="3" fill="#8BB378" />
+          <path d="M 30 14 L 32 8 L 34 14" stroke="#7FA76D" stroke-width="2" fill="none" stroke-linecap="round" />
+        </pattern>
+      </defs>
+      <g id="world-layer">
+        <g id="layer-ground"></g>
+        <g id="layer-gardens"></g>
+        <g id="layer-plaza"></g>
+        <g id="layer-lamps"></g>
+        <g id="layer-dest"></g>
+        <g id="layer-players"></g>
+      </g>
+      <rect id="day-night-overlay" x="0" y="0" width="1200" height="750" fill="#1E293B" opacity="0" pointer-events="none"></rect>
+    </svg>
+
+    <!-- HUD KIRI ATAS -->
+    <div class="hud-top-left">
+      <div class="hud-pill-row">
+        <div class="hud-pill" id="hud-name">Petani</div>
+        <div class="hud-pill hud-cash" id="hud-cash">Cash: 1.000</div>
+        <div class="hud-pill" id="hud-bag">Tas TBS: 0/5</div>
+        <div class="hud-pill hud-server-pill" id="hud-server">Server: Biasa</div>
+        <div class="hud-pill" id="hud-time">Pagi</div>
+      </div>
+      <div class="hud-pill-row">
+        <button type="button" id="btn-save-game" class="btn-success">Simpan Game</button>
+        <button type="button" id="btn-home-garden">Ke Kebunku</button>
+        <button type="button" id="btn-sound">Suara: ON</button>
+        <button type="button" id="btn-dpad">D-Pad: OFF</button>
+        <button type="button" id="btn-hud-sb">Online: Lokal</button>
+        <button type="button" id="btn-enter-admin-server" class="btn-admin-server" style="display:none;">Masuk Server Admin!</button>
+        <button type="button" id="btn-admin-open" class="btn-primary" style="display:none;">Admin Panel</button>
+        <button type="button" id="btn-logout">Keluar</button>
+      </div>
+    </div>
+
+    <!-- HUD KANAN ATAS: LEADERBOARD -->
+    <div class="hud-top-right">
+      <div class="leaderboard-card">
+        <div class="leaderboard-header">
+          <span>Bos Sawit Terkaya</span>
+          <button type="button" id="btn-lb-toggle" style="min-height:32px; min-width:32px; padding:2px 8px; font-size:12px;">Tutup</button>
+        </div>
+        <ul class="lb-list" id="lb-list"></ul>
+      </div>
+    </div>
+
+    <!-- PENGUMUMAN SERVER -->
+    <div id="announcement-banner"></div>
+
+    <!-- D-PAD HP -->
+    <div id="dpad-container" aria-label="Tombol Arah">
+      <div></div>
+      <button type="button" class="dpad-btn" data-dir="up" aria-label="Jalan Atas">▲</button>
+      <div></div>
+      <button type="button" class="dpad-btn" data-dir="left" aria-label="Jalan Kiri">◀</button>
+      <button type="button" class="dpad-btn" data-dir="stop" aria-label="Berhenti">●</button>
+      <button type="button" class="dpad-btn" data-dir="right" aria-label="Jalan Kanan">▶</button>
+      <div></div>
+      <button type="button" class="dpad-btn" data-dir="down" aria-label="Jalan Bawah">▼</button>
+      <div></div>
+    </div>
+
+    <!-- CHAT & EMOJI KANAN BAWAH -->
+    <div class="hud-bottom-right">
+      <div class="emoji-bar" aria-label="Emoji Cepat">
+        <button type="button" class="emoji-btn" data-emoji="👍" aria-label="Jempol">👍</button>
+        <button type="button" class="emoji-btn" data-emoji="😊" aria-label="Senyum">😊</button>
+        <button type="button" class="emoji-btn" data-emoji="😮" aria-label="Kaget">😮</button>
+        <button type="button" class="emoji-btn" data-emoji="🔥" aria-label="Api">🔥</button>
+        <button type="button" id="btn-chat-toggle" style="min-width:44px; padding:0 10px; font-size:13px;">Chat</button>
+      </div>
+      <div class="chat-box" id="chat-box" style="display:none;">
+        <div class="chat-messages" id="chat-messages"></div>
+        <form class="chat-form" id="chat-form">
+          <input type="text" id="chat-input" maxlength="60" placeholder="Tulis pesan..." autocomplete="off" />
+          <button type="submit" class="btn-primary">Kirim</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL UNIVERSAL -->
+  <div class="modal-backdrop" id="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="modal-title">Judul</h2>
+        <button type="button" id="modal-close" aria-label="Tutup">Tutup (Esc)</button>
+      </div>
+      <div class="modal-body" id="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast-container"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ========================
+         1. DATA KATALOG GAME
+      ======================== */
+      const SHIRT_COLORS = ['#E07A5F', '#3D8361', '#4A7C9B', '#E6A832', '#8E6C88', '#C06C84'];
+      const HAT_COLORS = ['#D4A373', '#8B5E3C', '#2D4A22', '#C85A53', '#4A6FA5', '#E9C46A'];
+      const HAT_STYLES = [
+        { id: 'caping', name: 'Caping' },
+        { id: 'koboi', name: 'Koboi' },
+        { id: 'santai', name: 'Santai' },
+        { id: 'none', name: 'Tanpa Topi' }
+      ];
+
+      // Harga beli petak terkunci (petak 5 sampai 12, index 4..11)
+      const PLOT_UNLOCK_PRICES = [0, 0, 0, 0, 150, 400, 1000, 3000, 10000, 35000, 120000, 500000];
+
+      const SEEDS = [
+        { id: 's1', name: 'Bibit Lokal (Dura)', rarity: 'Common', price: 10, growSec: 120, yieldTbs: 1, sellPrice: 20, stockChance: 1.0, minStock: 10, maxStock: 20, passive: '' },
+        { id: 's2', name: 'Bibit Kampung', rarity: 'Common', price: 40, growSec: 300, yieldTbs: 1, sellPrice: 90, stockChance: 0.95, minStock: 8, maxStock: 16, passive: '' },
+        { id: 's3', name: 'Bibit Unggul (Tenera)', rarity: 'Uncommon', price: 150, growSec: 600, yieldTbs: 2, sellPrice: 360, stockChance: 0.85, minStock: 5, maxStock: 12, passive: '' },
+        { id: 's4', name: 'Bibit Marihat', rarity: 'Uncommon', price: 500, growSec: 1200, yieldTbs: 2, sellPrice: 1300, stockChance: 0.75, minStock: 4, maxStock: 10, passive: '' },
+        { id: 's5', name: 'Bibit Lonsum', rarity: 'Rare', price: 1800, growSec: 2100, yieldTbs: 3, sellPrice: 5000, stockChance: 0.60, minStock: 3, maxStock: 8, passive: '' },
+        { id: 's6', name: 'Bibit Socfindo', rarity: 'Rare', price: 6000, growSec: 3000, yieldTbs: 3, sellPrice: 18000, stockChance: 0.50, minStock: 2, maxStock: 6, passive: '' },
+        { id: 's7', name: 'Bibit Hibrida Super', rarity: 'Epic', price: 20000, growSec: 3600, yieldTbs: 4, sellPrice: 65000, stockChance: 0.38, minStock: 2, maxStock: 5, passive: '' },
+        { id: 's8', name: 'Bibit Topaz', rarity: 'Epic', price: 75000, growSec: 10800, yieldTbs: 4, sellPrice: 260000, stockChance: 0.30, minStock: 1, maxStock: 4, passive: '' },
+        { id: 's9', name: 'Bibit Sriwijaya', rarity: 'Legendary', price: 250000, growSec: 28800, yieldTbs: 5, sellPrice: 950000, stockChance: 0.20, minStock: 1, maxStock: 3, passive: '' },
+        { id: 's10', name: 'Bibit Raja Sawit', rarity: 'Legendary', price: 1000000, growSec: 86400, yieldTbs: 6, sellPrice: 4200000, stockChance: 0.14, minStock: 1, maxStock: 2, passive: '' },
+        { id: 's11', name: 'Bibit Sawit Dewa', rarity: 'Mythical', price: 5000000, growSec: 172800, yieldTbs: 8, sellPrice: 24000000, stockChance: 0.08, minStock: 1, maxStock: 2, passive: '' },
+        { id: 's12', name: 'Bibit Sawit Abadi', rarity: 'Mythical', price: 25000000, growSec: 259200, yieldTbs: 10, sellPrice: 135000000, stockChance: 0.05, minStock: 1, maxStock: 2, passive: '' },
+        { id: 's13', name: 'Bibit Sawit Bayangan', rarity: 'Secret', price: 150000000, growSec: 302400, yieldTbs: 12, sellPrice: 850000000, stockChance: 0.02, minStock: 1, maxStock: 1, passive: '+5% peluang mutasi area sekitar' },
+        { id: 's14', name: 'Bibit Sawit Keabadian', rarity: 'Eternal', price: 1000000000, growSec: 345600, yieldTbs: 15, sellPrice: 6000000000, stockChance: 0.008, minStock: 1, maxStock: 1, passive: 'Permanent Regrow (berbuah ulang tiap 12 jam)' },
+        { id: 's15', name: 'Bibit Sawit Kayangan', rarity: 'Divine', price: 10000000000, growSec: 345600, yieldTbs: 20, sellPrice: 65000000000, stockChance: 0.002, minStock: 1, maxStock: 1, passive: 'Pengumuman Server, Permanent Regrow, 100% minimal Silver' }
+      ];
+
+      const MUTATIONS = [
+        { id: 'normal', name: 'Normal', mult: 1, chance: 78, color: '#EA580C', stroke: '#9A3412', giant: false },
+        { id: 'silver', name: 'Silver', mult: 2.5, chance: 12, color: '#CBD5E1', stroke: '#64748B', giant: false },
+        { id: 'gold', name: 'Emas', mult: 5, chance: 6, color: '#FACC15', stroke: '#B45309', giant: false },
+        { id: 'emerald', name: 'Emerald', mult: 12, chance: 3, color: '#10B981', stroke: '#065F46', giant: false },
+        { id: 'diamond', name: 'Diamond', mult: 25, chance: 1, color: '#38BDF8', stroke: '#0369A1', giant: false },
+        { id: 'giant', name: 'Mutasi Gede', mult: 50, chance: 0, color: '#FDE047', stroke: '#B45309', giant: true }
+      ];
+
+      const FENCES = [
+        { level: 0, name: 'Pagar Kayu', price: 0, mutBonus: 0, color: '#9E7447' },
+        { level: 1, name: 'Pagar Besi & Beton', price: 2500, mutBonus: 2, color: '#94A3B8' },
+        { level: 2, name: 'Pagar Emas Marmer', price: 50000, mutBonus: 5, color: '#E6A832' },
+        { level: 3, name: 'Pagar Celestial', price: 1000000, mutBonus: 10, color: '#38BDF8' }
+      ];
+
+      const PLANTERS = [
+        { id: 0, name: 'Tangan Kosong', price: 0, count: 1, mutBonus: 0, desc: 'Tanam 1 petak sekali klik.' },
+        { id: 1, name: 'Sekop Besi', price: 40, count: 1, mutBonus: 0.5, desc: 'Tanam lebih rapi (+0.5% peluang mutasi).' },
+        { id: 2, name: 'Dual Planter', price: 350, count: 2, mutBonus: 1, desc: 'Langsung tanam 2 petak kosong sekaligus!' },
+        { id: 3, name: 'Bor Tanah Otomatis', price: 2500, count: 4, mutBonus: 2, desc: 'Langsung tanam 4 petak +2% peluang mutasi!' }
+      ];
+
+      const HARVESTERS = [
+        { id: 0, name: 'Parang Tumpul', price: 0, bagCap: 5, auto: false, desc: 'Kapasitas tas 5 TBS.' },
+        { id: 1, name: 'Dodos Besi', price: 60, bagCap: 15, auto: false, desc: 'Kapasitas tas 15 TBS.' },
+        { id: 2, name: 'Egrek Bambu', price: 400, bagCap: 35, auto: false, desc: 'Kapasitas tas 35 TBS.' },
+        { id: 3, name: 'Egrek Fiber Pro', price: 3000, bagCap: 100, auto: false, desc: 'Kapasitas tas 100 TBS.' },
+        { id: 4, name: 'Mesin Harvester Otomatis', price: 15000, bagCap: 250, auto: true, desc: 'Panen otomatis pohon matang di sekitar + tas 250 TBS!' }
+      ];
+
+      const CARE_ITEMS = [
+        { id: 'gembor', name: 'Gembor Air', price: 30, desc: 'Pangkas sisa waktu tumbuh 20%.', type: 'pct', val: 0.2 },
+        { id: 'kandang', name: 'Pupuk Kandang', price: 80, desc: 'Pangkas waktu tumbuh 2 menit.', type: 'sec', val: 120 },
+        { id: 'kimia', name: 'Pupuk Kimia Booster', price: 2500, desc: 'Pangkas waktu tumbuh 30 menit.', type: 'sec', val: 1800 },
+        { id: 'super', name: 'Pupuk Super Akselerator', price: 50000, desc: 'Pangkas waktu tumbuh 6 jam.', type: 'sec', val: 21600 },
+        { id: 'serum', name: 'Serum Mutasi', price: 600, desc: 'Gandakan peluang mutasi 2x lipat pada pohon ini.', type: 'mut', val: 2 }
+      ];
+
+      /* ========================
+         2. AUDIO WEB API
+      ======================== */
+      let audioCtx = null;
+      let soundOn = true;
+
+      function initAudio() {
+        if (!audioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (Ctx) audioCtx = new Ctx();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+      }
+
+      function playSound(type) {
+        if (!soundOn) return;
+        try {
+          initAudio();
+          if (!audioCtx) return;
+          const now = audioCtx.currentTime;
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+
+          if (type === 'plop') {
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(260, now);
+            osc.frequency.exponentialRampToValueAtTime(520, now + 0.1);
+            gain.gain.setValueAtTime(0.18, now);
+            gain.gain.exponentialRampToValueAtTime(0.01, now + 0.12);
+            osc.start(now);
+            osc.stop(now + 0.12);
+          } else if (type === 'pop') {
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(500, now);
+            osc.frequency.exponentialRampToValueAtTime(880, now + 0.08);
+            gain.gain.setValueAtTime(0.16, now);
+            gain.gain.exponentialRampToValueAtTime(0.01, now + 0.1);
+            osc.start(now);
+            osc.stop(now + 0.1);
+          } else if (type === 'cling') {
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(880, now);
+            osc.frequency.setValueAtTime(1320, now + 0.08);
+            gain.gain.setValueAtTime(0.18, now);
+            gain.gain.exponentialRampToValueAtTime(0.01, now + 0.25);
+            osc.start(now);
+            osc.stop(now + 0.25);
+          } else if (type === 'admin') {
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(523, now);
+            osc.frequency.setValueAtTime(659, now + 0.09);
+            osc.frequency.setValueAtTime(1046, now + 0.18);
+            gain.gain.setValueAtTime(0.2, now);
+            gain.gain.exponentialRampToValueAtTime(0.01, now + 0.35);
+            osc.start(now);
+            osc.stop(now + 0.35);
+          }
+        } catch (e) {}
+      }
+
+      /* ========================
+         3. HELPER FORMAT & RNG
+      ======================== */
+      function fmtNum(n) {
+        return Math.floor(n).toLocaleString('id-ID');
+      }
+
+      function fmtTime(sec) {
+        sec = Math.max(0, Math.ceil(sec));
+        if (sec < 60) return sec + 'd';
+        const m = Math.floor(sec / 60);
+        const s = sec % 60;
+        if (m < 60) return m + 'm ' + (s > 0 ? s + 'd' : '');
+        const h = Math.floor(m / 60);
+        const remM = m % 60;
+        if (h < 24) return h + 'j ' + (remM > 0 ? remM + 'm' : '');
+        const d = Math.floor(h / 24);
+        const remH = h % 24;
+        return d + 'h ' + (remH > 0 ? remH + 'j' : '');
+      }
+
+      function seededRandom(seed) {
+        const x = Math.sin(seed) * 10000;
+        return x - Math.floor(x);
+      }
+
+      function getSeedById(id) {
+        return SEEDS.find(s => s.id === id) || SEEDS[0];
+      }
+
+      function getMutById(id) {
+        return MUTATIONS.find(m => m.id === id) || MUTATIONS[0];
+      }
+
+      function showToast(msg) {
+        const cont = document.getElementById('toast-container');
+        const el = document.createElement('div');
+        el.className = 'toast';
+        el.textContent = msg;
+        cont.appendChild(el);
+        setTimeout(() => el.remove(), 2800);
+      }
+
+      let announceTimer = null;
+      function showAnnouncement(msg) {
+        const banner = document.getElementById('announcement-banner');
+        banner.textContent = msg;
+        banner.style.display = 'block';
+        clearTimeout(announceTimer);
+        announceTimer = setTimeout(() => {
+          banner.style.display = 'none';
+        }, 5500);
+      }
+
+      function isAdminUser(username) {
+        return (username || '').trim().toLowerCase() === 'syedow';
+      }
+
+      /* ========================
+         4. PETA (6 KEBUN + PLAZA TENGAH)
+      ======================== */
+      const WORLD_W = 2200;
+      const WORLD_H = 1560;
+
+      const GARDEN_SLOTS = [
+        { index: 0, x: 180,  y: 120,  w: 520, h: 380, gateSide: 'bottom' },
+        { index: 1, x: 840,  y: 120,  w: 520, h: 380, gateSide: 'bottom' },
+        { index: 2, x: 1500, y: 120,  w: 520, h: 380, gateSide: 'bottom' },
+        { index: 3, x: 180,  y: 1060, w: 520, h: 380, gateSide: 'top' },
+        { index: 4, x: 840,  y: 1060, w: 520, h: 380, gateSide: 'top' },
+        { index: 5, x: 1500, y: 1060, w: 520, h: 380, gateSide: 'top' }
+      ];
+
+      const BUILDINGS = [
+        { id: 'seed-shop', name: 'Toko Bibit', x: 740, y: 690, w: 200, h: 150, roof: '#E6A832', wall: '#F7F3E9' },
+        { id: 'tool-shop', name: 'Toko Alat',  x: 1000, y: 690, w: 200, h: 150, roof: '#2D4A22', wall: '#F7F3E9' },
+        { id: 'tbs-factory', name: 'Pabrik TBS', x: 1260, y: 690, w: 210, h: 150, roof: '#9E7447', wall: '#EAE2CE' }
+      ];
+
+      const LAMPS = [
+        { x: 690, y: 640 }, { x: 1510, y: 640 },
+        { x: 690, y: 920 }, { x: 1510, y: 920 },
+        { x: 440, y: 525 }, { x: 1100, y: 525 }, { x: 1760, y: 525 },
+        { x: 440, y: 1035 }, { x: 1100, y: 1035 }, { x: 1760, y: 1035 }
+      ];
+
+      /* ========================
+         5. STATE AKUN, SERVER & GAME
+      ======================== */
+      const ACCOUNTS_KEY = 'tycoon_sawit_accounts_v2';
+      const SERVERS_KEY = 'tycoon_sawit_servers_v2';
+      const SB_CONFIG_KEY = 'tycoon_sawit_sb_config_v2';
+
+      let authMode = 'login'; // 'login' atau 'register'
+      let currentUsername = '';
+      let myId = 'p_' + Math.random().toString(36).slice(2, 9);
+      let gameStarted = false;
+      let activeModal = null;
+      let timeOverride = null;
+      let shopSeedOffset = 0;
+      let currentStockBucket = -1;
+      let globalStock = {};
+      let nextForcedStockIds = null; // Array seedId untuk restock berikutnya
+
+      // Supabase state
+      let sbConfig = {
+      url: 'https://jqzxoolzykbnydthzicf.supabase.co',
+      key: 'sb_publishable_bp7w8gfhDug5Dgq7YPmnUw_tenrdffd'
+      };
+      let sbClient = null;
+      let sbChannel = null;
+      let sbConnected = false;
+
+      // Daftar Server Lokal/Custom
+      let serverList = [
+        { code: 'SAWIT-1', name: 'Server Utama Sawit', privacy: 'Publik', isAdminRoom: false },
+        { code: 'ADMIN-VIP', name: 'Server Admin VIP', privacy: 'Khusus Juara 1 & Admin', isAdminRoom: true }
+      ];
+
+      let customChar = {
+        name: 'Ahmad',
+        shirt: SHIRT_COLORS[0],
+        hatStyle: 'caping',
+        hatColor: HAT_COLORS[0]
+      };
+
+      let playerState = createDefaultPlayerState();
+      let roomPlayers = {};
+
+      function createDefaultPlayerState() {
+        return {
+          cash: 1000,
+          unlockedPlots: [true, true, true, true, false, false, false, false, false, false, false, false],
+          fenceLevel: 0,
+          planterId: 0,
+          harvesterId: 0,
+          seeds: { s1: 2 },
+          careItems: { gembor: 1 },
+          bag: [],
+          plots: Array.from({ length: 12 }, () => null),
+          serverCode: 'SAWIT-1',
+          x: 440,
+          y: 580,
+          targetX: null,
+          targetY: null,
+          slotIndex: 0
+        };
+      }
+
+      function hasAdminAccess() {
+        return isAdminUser(currentUsername) || playerState.serverCode === 'ADMIN-VIP';
+      }
+
+      /* ========================
+         6. PENYIMPANAN PER AKUN (LOCALSTORAGE)
+      ======================== */
+      function loadAllAccounts() {
+        try {
+          return JSON.parse(localStorage.getItem(ACCOUNTS_KEY) || '{}');
+        } catch (e) {
+          return {};
+        }
+      }
+
+      function saveAllAccounts(accs) {
+        try {
+          localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(accs));
+        } catch (e) {}
+      }
+
+      function loadServers() {
+        try {
+          const saved = JSON.parse(localStorage.getItem(SERVERS_KEY) || 'null');
+          if (Array.isArray(saved) && saved.length >= 2) serverList = saved;
+        } catch (e) {}
+      }
+
+      function saveServers() {
+        try {
+          localStorage.setItem(SERVERS_KEY, JSON.stringify(serverList));
+        } catch (e) {}
+      }
+
+      function saveCurrentAccount(showFeedback) {
+        if (!currentUsername) return;
+        const key = currentUsername.toLowerCase();
+        const accs = loadAllAccounts();
+        if (!accs[key]) return;
+        accs[key].char = Object.assign({}, customChar);
+        accs[key].state = {
+          cash: playerState.cash,
+          unlockedPlots: playerState.unlockedPlots,
+          fenceLevel: playerState.fenceLevel,
+          planterId: playerState.planterId,
+          harvesterId: playerState.harvesterId,
+          seeds: playerState.seeds,
+          careItems: playerState.careItems,
+          bag: playerState.bag,
+          plots: playerState.plots,
+          serverCode: playerState.serverCode
+        };
+        saveAllAccounts(accs);
+        if (showFeedback) {
+          playSound('pop');
+          const btn = document.getElementById('btn-save-game');
+          btn.textContent = 'Tersimpan!';
+          showToast('Game berhasil disimpan untuk akun ' + currentUsername + '!');
+          setTimeout(() => {
+            btn.textContent = 'Simpan Game';
+          }, 1800);
+        }
+      }
+
+      /* ========================
+         7. GAMBAR KARAKTER SVG
+      ======================== */
+      function buildFarmerSVG(char, scale) {
+        const s = scale || 1;
+        let hatMarkup = '';
+        if (char.hatStyle === 'caping') {
+          hatMarkup = `
+            <polygon points="0,-34 -26,-16 26,-16" fill="${char.hatColor}" stroke="#24331C" stroke-width="2.5" stroke-linejoin="round" />
+            <line x1="-18" y1="-21" x2="18" y2="-21" stroke="#24331C" stroke-width="1.5" opacity="0.45" />
+          `;
+        } else if (char.hatStyle === 'koboi') {
+          hatMarkup = `
+            <ellipse cx="0" cy="-17" rx="25" ry="6" fill="${char.hatColor}" stroke="#24331C" stroke-width="2.5" />
+            <path d="M -13,-18 Q 0,-34 13,-18 Z" fill="${char.hatColor}" stroke="#24331C" stroke-width="2.5" />
+          `;
+        } else if (char.hatStyle === 'santai') {
+          hatMarkup = `
+            <path d="M -16,-16 A 16,14 0 0,1 16,-16 Z" fill="${char.hatColor}" stroke="#24331C" stroke-width="2.5" />
+            <rect x="-4" y="-18" width="22" height="5" rx="2.5" fill="${char.hatColor}" stroke="#24331C" stroke-width="2" />
+          `;
+        }
+
+        return `
+          <g transform="scale(${s})">
+            <ellipse cx="0" cy="22" rx="15" ry="6" fill="#24331C" opacity="0.22" />
+            <rect x="-14" y="-2" width="28" height="22" rx="9" fill="${char.shirt}" stroke="#24331C" stroke-width="2.5" />
+            <circle cx="0" cy="-10" r="14" fill="#F6D5B0" stroke="#24331C" stroke-width="2.5" />
+            <circle cx="-5" cy="-10" r="2.2" fill="#24331C" />
+            <circle cx="5" cy="-10" r="2.2" fill="#24331C" />
+            <path d="M -4,-5 Q 0,-2 4,-5" stroke="#24331C" stroke-width="2" fill="none" stroke-linecap="round" />
+            ${hatMarkup}
+          </g>
+        `;
+      }
+
+      /* ========================
+         8. LAYAR LOGIN & DAFTAR
+      ======================== */
+      function setAuthStatus(type, msg) {
+        const el = document.getElementById('auth-status');
+        el.className = 'status-msg' + (type ? ' ' + type : '');
+        el.textContent = msg;
+      }
+
+      function renderAuthPreview() {
+        const svg = document.getElementById('preview-svg');
+        svg.innerHTML = `<g transform="translate(50,58)">${buildFarmerSVG(customChar, 1.35)}</g>`;
+        const label = document.getElementById('preview-name-label');
+        const nm = (document.getElementById('auth-username').value || 'Petani').trim();
+        if (isAdminUser(nm)) {
+          label.innerHTML = `<span class="admin-tag">ADMIN</span>${nm}`;
+        } else {
+          label.textContent = nm || 'Petani';
+        }
+      }
+
+      function initAuthScreen() {
+        loadServers();
+        try {
+          const savedSb = JSON.parse(localStorage.getItem(SB_CONFIG_KEY) || 'null');
+          if (savedSb) sbConfig = Object.assign(sbConfig, savedSb);
+        } catch (e) {}
+
+        const uInput = document.getElementById('auth-username');
+        uInput.addEventListener('input', () => {
+          customChar.name = uInput.value.trim() || 'Petani';
+          renderAuthPreview();
+        });
+
+        const tabLogin = document.getElementById('tab-login');
+        const tabReg = document.getElementById('tab-register');
+        const regFields = document.getElementById('register-custom-fields');
+        const submitBtn = document.getElementById('btn-auth-submit');
+
+        tabLogin.onclick = () => {
+          authMode = 'login';
+          tabLogin.classList.add('active');
+          tabReg.classList.remove('active');
+          regFields.style.display = 'none';
+          submitBtn.textContent = 'Masuk & Main!';
+          setAuthStatus('', '');
+        };
+
+        tabReg.onclick = () => {
+          authMode = 'register';
+          tabReg.classList.add('active');
+          tabLogin.classList.remove('active');
+          regFields.style.display = 'block';
+          submitBtn.textContent = 'Daftar Akun & Main!';
+          setAuthStatus('', '');
+        };
+
+        // Swatches
+        const shirtBox = document.getElementById('shirt-swatches');
+        SHIRT_COLORS.forEach(col => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'swatch-btn' + (customChar.shirt === col ? ' active' : '');
+          b.style.backgroundColor = col;
+          b.setAttribute('aria-label', 'Warna baju ' + col);
+          b.onclick = () => {
+            customChar.shirt = col;
+            shirtBox.querySelectorAll('.swatch-btn').forEach(x => x.classList.remove('active'));
+            b.classList.add('active');
+            renderAuthPreview();
+          };
+          shirtBox.appendChild(b);
+        });
+
+        const hatStyleBox = document.getElementById('hat-styles');
+        HAT_STYLES.forEach(h => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'hat-btn' + (customChar.hatStyle === h.id ? ' active' : '');
+          b.textContent = h.name;
+          b.onclick = () => {
+            customChar.hatStyle = h.id;
+            hatStyleBox.querySelectorAll('.hat-btn').forEach(x => x.classList.remove('active'));
+            b.classList.add('active');
+            renderAuthPreview();
+          };
+          hatStyleBox.appendChild(b);
+        });
+
+        const hatColorBox = document.getElementById('hat-swatches');
+        HAT_COLORS.forEach(col => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'swatch-btn' + (customChar.hatColor === col ? ' active' : '');
+          b.style.backgroundColor = col;
+          b.setAttribute('aria-label', 'Warna topi ' + col);
+          b.onclick = () => {
+            customChar.hatColor = col;
+            hatColorBox.querySelectorAll('.swatch-btn').forEach(x => x.classList.remove('active'));
+            b.classList.add('active');
+            renderAuthPreview();
+          };
+          hatColorBox.appendChild(b);
+        });
+
+        submitBtn.onclick = handleAuthSubmit;
+        document.getElementById('btn-open-sb-setup').onclick = openSupabaseModal;
+        renderAuthPreview();
+      }
+
+      function handleAuthSubmit() {
+        initAudio();
+        const uname = document.getElementById('auth-username').value.trim();
+        const pass = document.getElementById('auth-password').value.trim();
+
+        if (!uname || !pass) {
+          setAuthStatus('error', 'Username dan Password harus diisi dulu ya!');
+          return;
+        }
+        if (uname.length < 3) {
+          setAuthStatus('error', 'Username minimal 3 huruf ya.');
+          return;
+        }
+
+        const key = uname.toLowerCase();
+        const accs = loadAllAccounts();
+
+        if (authMode === 'register') {
+          if (accs[key]) {
+            setAuthStatus('error', 'Username "' + uname + '" sudah terdaftar. Silakan pindah ke tab Masuk!');
+            return;
+          }
+          customChar.name = uname;
+          const freshState = createDefaultPlayerState();
+          accs[key] = {
+            username: uname,
+            password: pass,
+            char: Object.assign({}, customChar),
+            state: freshState
+          };
+          saveAllAccounts(accs);
+          currentUsername = uname;
+          playerState = freshState;
+          setAuthStatus('ok', 'Akun berhasil dibuat! Masuk ke kebun...');
+          setTimeout(() => enterGameWorld(), 300);
+        } else {
+          if (!accs[key]) {
+            setAuthStatus('error', 'Akun "' + uname + '" belum ada. Klik tab "Daftar Akun Baru" dulu ya!');
+            return;
+          }
+          if (accs[key].password !== pass) {
+            setAuthStatus('error', 'Password salah! Coba periksa lagi passwordmu.');
+            return;
+          }
+          currentUsername = accs[key].username;
+          customChar = Object.assign({}, customChar, accs[key].char || { name: currentUsername });
+          customChar.name = currentUsername;
+          const def = createDefaultPlayerState();
+          playerState = Object.assign(def, accs[key].state || {});
+          if (!Array.isArray(playerState.unlockedPlots) || playerState.unlockedPlots.length !== 12) {
+            playerState.unlockedPlots = def.unlockedPlots;
+          }
+          if (!Array.isArray(playerState.plots) || playerState.plots.length !== 12) {
+            playerState.plots = def.plots;
+          }
+          enterGameWorld();
+        }
+      }
+
+      /* ========================
+         9. STOK GLOBAL TOKO BIBIT (TIAP 5 MENIT)
+      ======================== */
+      function computeGlobalStock(forceNow) {
+        const bucket = Math.floor(Date.now() / 300000) + shopSeedOffset;
+        if (!forceNow && bucket === currentStockBucket) return;
+        currentStockBucket = bucket;
+
+        const nextStock = {};
+        if (nextForcedStockIds && nextForcedStockIds.length > 0) {
+          SEEDS.forEach(s => {
+            nextStock[s.id] = nextForcedStockIds.includes(s.id) ? Math.max(5, s.maxStock) : 0;
+          });
+          nextForcedStockIds = null;
+        } else {
+          SEEDS.forEach((s, idx) => {
+            const r = seededRandom(bucket * 97 + idx * 31 + 13);
+            if (r <= s.stockChance) {
+              const r2 = seededRandom(bucket * 53 + idx * 19 + 7);
+              nextStock[s.id] = s.minStock + Math.floor(r2 * (s.maxStock - s.minStock + 1));
+            } else {
+              nextStock[s.id] = 0;
+            }
+          });
+        }
+        if (!nextStock.s1 || nextStock.s1 < 10) nextStock.s1 = 15;
+        globalStock = nextStock;
+      }
+
+      function getRestockRemainingSec() {
+        const now = Date.now();
+        const next = (Math.floor(now / 300000) + 1) * 300000;
+        return Math.ceil((next - now) / 1000);
+      }
+
+      /* ========================
+         10. MASUK DUNIA GAME & TETANGGA
+      ======================== */
+      function setupRoomNeighbors() {
+        roomPlayers = {};
+        playerState.slotIndex = 0;
+        const mySlot = GARDEN_SLOTS[0];
+        playerState.x = mySlot.x + mySlot.w / 2;
+        playerState.y = mySlot.y + mySlot.h + 50;
+
+        roomPlayers[myId] = {
+          id: myId,
+          isBot: false,
+          slotIndex: 0,
+          char: Object.assign({}, customChar),
+          cash: playerState.cash,
+          fenceLevel: playerState.fenceLevel,
+          unlockedPlots: playerState.unlockedPlots,
+          plots: playerState.plots,
+          x: playerState.x,
+          y: playerState.y,
+          bubble: '',
+          bubbleUntil: 0
+        };
+
+        const isAdmRoom = playerState.serverCode === 'ADMIN-VIP';
+        const botNames = isAdmRoom
+          ? ['Sultan Rudi', 'Ratu Sawit', 'Bos Fajar', 'Tuan Malik', 'Juragan Nia']
+          : ['Budi', 'Siti', 'Rafi', 'Nadia', 'Dika'];
+
+        botNames.forEach((bn, i) => {
+          const slotIdx = i + 1;
+          const slot = GARDEN_SLOTS[slotIdx];
+          const botPlots = Array.from({ length: 12 }, (_, pIdx) => {
+            if (pIdx < 4) {
+              const s = SEEDS[Math.min(isAdmRoom ? i + 5 : i, 10)];
+              const ready = pIdx % 2 === 0;
+              return {
+                seedId: s.id,
+                plantedAt: Date.now() - 60000,
+                finishAt: ready ? Date.now() - 1000 : Date.now() + 90000,
+                serum: false,
+                mutation: ready ? (pIdx === 0 ? 'gold' : 'normal') : null
+              };
+            }
+            return null;
+          });
+          const bx = slot.x + slot.w / 2;
+          const by = slot.gateSide === 'bottom' ? slot.y + slot.h + 55 : slot.y - 55;
+          roomPlayers['bot_' + slotIdx] = {
+            id: 'bot_' + slotIdx,
+            isBot: true,
+            slotIndex: slotIdx,
+            char: {
+              name: bn,
+              shirt: SHIRT_COLORS[(i + 1) % SHIRT_COLORS.length],
+              hatStyle: HAT_STYLES[i % HAT_STYLES.length].id,
+              hatColor: HAT_COLORS[(i + 2) % HAT_COLORS.length]
+            },
+            cash: isAdmRoom ? (50000 + i * 25000) : (900 + i * 750),
+            fenceLevel: isAdmRoom ? 2 : (i > 2 ? 1 : 0),
+            unlockedPlots: Array.from({ length: 12 }, (_, k) => k < (isAdmRoom ? 8 : 4)),
+            plots: botPlots,
+            x: bx,
+            y: by,
+            targetX: bx,
+            targetY: by,
+            bubble: '',
+            bubbleUntil: 0
+          };
+        });
+      }
+
+      function enterGameWorld() {
+        document.getElementById('auth-screen').style.display = 'none';
+        document.getElementById('game-wrapper').style.display = 'block';
+        gameStarted = true;
+
+        setupRoomNeighbors();
+        computeGlobalStock();
+        renderStaticWorld();
+        renderGardens();
+        updateHUD();
+        renderLeaderboard();
+        addChatLine('Sistem', 'Halo ' + currentUsername + '! Klik petak tanah untuk tanam atau beli petak baru.', false);
+
+        if (isAdminUser(currentUsername)) {
+          showAnnouncement('Selamat datang Admin syedow! Panel Admin sudah aktif.');
+        }
+
+        requestAnimationFrame(gameLoop);
+      }
+
+      function switchServerRoom(serverCode) {
+        const srv = serverList.find(s => s.code === serverCode) || serverList[0];
+        playerState.serverCode = srv.code;
+        setupRoomNeighbors();
+        renderStaticWorld();
+        renderGardens();
+        updateHUD();
+        renderLeaderboard();
+        saveCurrentAccount(false);
+
+        if (srv.isAdminRoom) {
+          playSound('admin');
+          showAnnouncement('SELAMAT DATANG DI SERVER ADMIN VIP! Semua fitur Admin Panel terbuka.');
+          addChatLine('Sistem', currentUsername + ' memasuki Server Admin VIP!', true);
+        } else {
+          showToast('Berpindah ke ' + srv.name + ' (' + srv.code + ')');
+        }
+      }
+
+      /* ========================
+         11. RENDER PETA SVG
+      ======================== */
+      function renderStaticWorld() {
+        const isAdmRoom = playerState.serverCode === 'ADMIN-VIP';
+        const gGround = document.getElementById('layer-ground');
+        gGround.innerHTML = `
+          <rect x="0" y="0" width="${WORLD_W}" height="${WORLD_H}" fill="url(#grass-pat)" />
+          <rect x="380" y="500" width="1440" height="560" rx="48" fill="${isAdmRoom ? '#FEF3C7' : '#EAE2CE'}" stroke="${isAdmRoom ? '#E6A832' : '#CBBFA6'}" stroke-width="8" />
+          <rect x="420" y="540" width="1360" height="480" rx="34" fill="#F7F3E9" />
+          <rect x="405" y="485" width="70" height="45" fill="${isAdmRoom ? '#FEF3C7' : '#EAE2CE'}" />
+          <rect x="1065" y="485" width="70" height="45" fill="${isAdmRoom ? '#FEF3C7' : '#EAE2CE'}" />
+          <rect x="1725" y="485" width="70" height="45" fill="${isAdmRoom ? '#FEF3C7' : '#EAE2CE'}" />
+          <rect x="405" y="1030" width="70" height="45" fill="${isAdmRoom ? '#FEF3C7' : '#EAE2CE'}" />
+          <rect x="1065" y="1030" width="70" height="45" fill="${isAdmRoom ? '#FEF3C7' : '#EAE2CE'}" />
+          <rect x="1725" y="1030" width="70" height="45" fill="${isAdmRoom ? '#FEF3C7' : '#EAE2CE'}" />
+          ${isAdmRoom ? `
+            <rect x="860" y="562" width="480" height="44" rx="16" fill="#E6A832" stroke="#92400E" stroke-width="3" />
+            <text x="1100" y="590" text-anchor="middle" font-size="18" font-weight="900" fill="#1F1605">★ PLAZA SERVER ADMIN VIP ★</text>
+          ` : `
+            <rect x="960" y="566" width="280" height="36" rx="14" fill="#9DC08B" stroke="#2D4A22" stroke-width="3" />
+            <text x="1100" y="590" text-anchor="middle" font-size="15" font-weight="900" fill="#24331C">PLAZA TENGAH</text>
+          `}
+        `;
+
+        const gPlaza = document.getElementById('layer-plaza');
+        gPlaza.innerHTML = BUILDINGS.map(b => `
+          <g class="building-clickable" data-building="${b.id}" style="cursor:pointer;">
+            <rect x="${b.x + 8}" y="${b.y + 12}" width="${b.w}" height="${b.h}" rx="16" fill="#24331C" opacity="0.14" />
+            <rect x="${b.x}" y="${b.y + 35}" width="${b.w}" height="${b.h - 35}" rx="12" fill="${b.wall}" stroke="#2D4A22" stroke-width="3" />
+            <polygon points="${b.x - 10},${b.y + 42} ${b.x + b.w / 2},${b.y} ${b.x + b.w + 10},${b.y + 42}" fill="${b.roof}" stroke="#2D4A22" stroke-width="3" stroke-linejoin="round" />
+            <rect x="${b.x + b.w / 2 - 22}" y="${b.y + b.h - 52}" width="44" height="52" rx="6" fill="#9E7447" stroke="#2D4A22" stroke-width="2.5" />
+            <circle cx="${b.x + b.w / 2 + 12}" cy="${b.y + b.h - 24}" r="3.5" fill="#FDE68A" />
+            <rect x="${b.x + 18}" y="${b.y + 62}" width="${b.w - 36}" height="28" rx="8" fill="#F7F3E9" stroke="#2D4A22" stroke-width="2" />
+            <text x="${b.x + b.w / 2}" y="${b.y + 81}" text-anchor="middle" font-size="15" font-weight="900" fill="#24331C">${b.name}</text>
+            ${b.id === 'seed-shop' ? `
+              <rect x="${b.x + 25}" y="${b.y - 30}" width="150" height="26" rx="10" fill="#FEF3C7" stroke="#B57D14" stroke-width="2" />
+              <text id="shop-timer-svg" x="${b.x + b.w / 2}" y="${b.y - 12}" text-anchor="middle" font-size="13" font-weight="900" fill="#78350F">Restock 5:00</text>
+            ` : ''}
+          </g>
+        `).join('');
+
+        gPlaza.querySelectorAll('.building-clickable').forEach(el => {
+          el.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const bid = el.getAttribute('data-building');
+            if (bid === 'seed-shop') openSeedShopModal();
+            else if (bid === 'tool-shop') openToolShopModal();
+            else if (bid === 'tbs-factory') openFactoryModal();
+          });
+        });
+
+        const gLamps = document.getElementById('layer-lamps');
+        gLamps.innerHTML = LAMPS.map((l, idx) => `
+          <g>
+            <circle id="lamp-glow-${idx}" cx="${l.x}" cy="${l.y}" r="58" fill="url(#lamp-glow)" opacity="0" pointer-events="none" />
+            <rect x="${l.x - 4}" y="${l.y - 16}" width="8" height="22" rx="3" fill="#2D4A22" stroke="#24331C" stroke-width="2" />
+            <circle cx="${l.x}" cy="${l.y - 18}" r="8" fill="#FEF3C7" stroke="#24331C" stroke-width="2" />
+          </g>
+        `).join('');
+      }
+
+      function getOwnerBySlot(slotIndex) {
+        return Object.values(roomPlayers).find(p => p.slotIndex === slotIndex) || null;
+      }
+
+      function buildPalmTreeSVG(plot, cx, cy) {
+        if (!plot) return '';
+        const now = Date.now();
+        const total = Math.max(1000, plot.finishAt - plot.plantedAt);
+        const progress = Math.min(1, Math.max(0, (now - plot.plantedAt) / total));
+
+        if (progress < 0.35) {
+          return `
+            <g transform="translate(${cx},${cy})">
+              <path d="M 0,6 Q -10,-6 -16,-4 Q -8,4 0,6 Z" fill="#4D9A5A" stroke="#24331C" stroke-width="1.8" />
+              <path d="M 0,6 Q 10,-6 16,-4 Q 8,4 0,6 Z" fill="#5CB86B" stroke="#24331C" stroke-width="1.8" />
+            </g>
+          `;
+        } else if (progress < 1) {
+          return `
+            <g transform="translate(${cx},${cy})">
+              <rect x="-5" y="-12" width="10" height="22" rx="4" fill="#9E7447" stroke="#24331C" stroke-width="2" />
+              <ellipse cx="0" cy="-14" rx="22" ry="12" fill="#4D9A5A" stroke="#24331C" stroke-width="2" />
+              <ellipse cx="0" cy="-18" rx="16" ry="9" fill="#63B86E" stroke="#24331C" stroke-width="1.8" />
+            </g>
+          `;
+        } else {
+          const mut = getMutById(plot.mutation || 'normal');
+          if (mut.giant) {
+            // SAWIT MUTASI GEDE (Oversized Glowing Fruit!)
+            return `
+              <g transform="translate(${cx},${cy})">
+                <circle cx="0" cy="-14" r="38" fill="url(#giant-glow)" />
+                <rect x="-8" y="-20" width="16" height="32" rx="5" fill="#7C5032" stroke="#24331C" stroke-width="2.4" />
+                <ellipse cx="-20" cy="-24" rx="18" ry="8" transform="rotate(-22 -20 -24)" fill="#2D4A22" stroke="#24331C" stroke-width="2" />
+                <ellipse cx="20" cy="-24" rx="18" ry="8" transform="rotate(22 20 -24)" fill="#2D4A22" stroke="#24331C" stroke-width="2" />
+                <ellipse cx="0" cy="-32" rx="22" ry="10" fill="#3F6630" stroke="#24331C" stroke-width="2" />
+                <!-- Buah Raksasa -->
+                <circle cx="-11" cy="-10" r="13" fill="#FDE047" stroke="#B45309" stroke-width="2.6" />
+                <circle cx="11" cy="-10" r="13" fill="#FDE047" stroke="#B45309" stroke-width="2.6" />
+                <circle cx="0" cy="-4" r="14" fill="#FACC15" stroke="#92400E" stroke-width="2.6" />
+                <text x="0" y="0" text-anchor="middle" font-size="11" font-weight="900" fill="#78350F">50x</text>
+              </g>
+            `;
+          }
+          return `
+            <g transform="translate(${cx},${cy})">
+              <rect x="-7" y="-18" width="14" height="30" rx="5" fill="#7C5032" stroke="#24331C" stroke-width="2.2" />
+              <ellipse cx="-16" cy="-20" rx="16" ry="7" transform="rotate(-20 -16 -20)" fill="#2D4A22" stroke="#24331C" stroke-width="2" />
+              <ellipse cx="16" cy="-20" rx="16" ry="7" transform="rotate(20 16 -20)" fill="#2D4A22" stroke="#24331C" stroke-width="2" />
+              <ellipse cx="0" cy="-28" rx="18" ry="8" fill="#3F6630" stroke="#24331C" stroke-width="2" />
+              <circle cx="-8" cy="-10" r="7" fill="${mut.color}" stroke="${mut.stroke}" stroke-width="2" />
+              <circle cx="8" cy="-10" r="7" fill="${mut.color}" stroke="${mut.stroke}" stroke-width="2" />
+              <circle cx="0" cy="-7" r="6" fill="${mut.color}" stroke="${mut.stroke}" stroke-width="2" />
+              ${mut.id !== 'normal' ? `<circle cx="0" cy="-36" r="5" fill="${mut.color}" stroke="#FFFFFF" stroke-width="1.5" />` : ''}
+            </g>
+          `;
+        }
+      }
+
+      function renderGardens() {
+        const gGardens = document.getElementById('layer-gardens');
+        let html = '';
+
+        GARDEN_SLOTS.forEach(slot => {
+          const owner = getOwnerBySlot(slot.index);
+          const fLevel = owner ? (owner.fenceLevel || 0) : 0;
+          const fence = FENCES[fLevel] || FENCES[0];
+          const isMine = owner && owner.id === myId;
+          const ownerName = owner ? owner.char.name : 'Kosong';
+
+          html += `<rect x="${slot.x}" y="${slot.y}" width="${slot.w}" height="${slot.h}" rx="18" fill="#8BB378" stroke="${fence.color}" stroke-width="10" />`;
+
+          const gx = slot.x + slot.w / 2 - 42;
+          const gy = slot.gateSide === 'bottom' ? slot.y + slot.h - 8 : slot.y - 6;
+          html += `<rect x="${gx}" y="${gy}" width="84" height="16" fill="#EAE2CE" />`;
+
+          const py = slot.gateSide === 'bottom' ? slot.y + slot.h - 36 : slot.y + 12;
+          html += `
+            <rect x="${slot.x + 16}" y="${py}" width="205" height="28" rx="8" fill="${isMine ? '#FEF3C7' : '#F7F3E9'}" stroke="#2D4A22" stroke-width="2" />
+            <text x="${slot.x + 118}" y="${py + 19}" text-anchor="middle" font-size="13" font-weight="900" fill="#24331C">
+              ${isMine ? '★ ' : ''}Kebun ${slot.index + 1}: ${ownerName}
+            </text>
+          `;
+
+          const cols = 4;
+          const startX = slot.x + 48;
+          const startY = slot.y + 58;
+          const cellW = 112;
+          const cellH = 92;
+
+          for (let i = 0; i < 12; i++) {
+            const c = i % cols;
+            const r = Math.floor(i / cols);
+            const px = startX + c * cellW;
+            const pyPlot = startY + r * cellH;
+            const unlocked = owner && owner.unlockedPlots ? !!owner.unlockedPlots[i] : (i < 4);
+            const plotData = owner && owner.plots ? owner.plots[i] : null;
+
+            if (unlocked) {
+              html += `
+                <g class="plot-clickable" data-slot="${slot.index}" data-plot="${i}" data-locked="0" style="cursor:pointer;">
+                  <rect x="${px}" y="${pyPlot}" width="88" height="68" rx="12" fill="#C69C6D" stroke="#9E7447" stroke-width="3" />
+                  <rect x="${px + 8}" y="${pyPlot + 8}" width="72" height="52" rx="8" fill="#B5895A" />
+                  ${buildPalmTreeSVG(plotData, px + 44, pyPlot + 38)}
+                </g>
+              `;
+            } else {
+              const price = PLOT_UNLOCK_PRICES[i] || 150;
+              html += `
+                <g class="plot-clickable" data-slot="${slot.index}" data-plot="${i}" data-locked="1" style="cursor:pointer;" opacity="${isMine ? '0.92' : '0.45'}">
+                  <rect x="${px}" y="${pyPlot}" width="88" height="68" rx="12" fill="#7FA76D" stroke="#2D4A22" stroke-width="2" stroke-dasharray="6 4" />
+                  <!-- Ikon Gembok SVG -->
+                  <rect x="${px + 34}" y="${pyPlot + 18}" width="20" height="16" rx="4" fill="#E6A832" stroke="#24331C" stroke-width="1.8" />
+                  <path d="M ${px + 38},${pyPlot + 18} L ${px + 38},${pyPlot + 13} A 6,6 0 0,1 ${px + 50},${pyPlot + 13} L ${px + 50},${pyPlot + 18}" fill="none" stroke="#24331C" stroke-width="2" />
+                  ${isMine ? `
+                    <rect x="${px + 8}" y="${pyPlot + 40}" width="72" height="20" rx="6" fill="#F7F3E9" stroke="#2D4A22" stroke-width="1.5" />
+                    <text x="${px + 44}" y="${pyPlot + 54}" text-anchor="middle" font-size="11" font-weight="900" fill="#78350F">${fmtNum(price)}</text>
+                  ` : `
+                    <text x="${px + 44}" y="${pyPlot + 52}" text-anchor="middle" font-size="11" font-weight="800" fill="#24331C">Terkunci</text>
+                  `}
+                </g>
+              `;
+            }
+          }
+        });
+
+        gGardens.innerHTML = html;
+
+        gGardens.querySelectorAll('.plot-clickable').forEach(el => {
+          el.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const slotIdx = parseInt(el.getAttribute('data-slot'), 10);
+            const plotIdx = parseInt(el.getAttribute('data-plot'), 10);
+            const isLocked = el.getAttribute('data-locked') === '1';
+            handlePlotClick(slotIdx, plotIdx, isLocked);
+          });
+        });
+      }
+
+      /* ========================
+         12. INTERAKSI PETAK (BELI PETAK, TANAM, RAWAT, PANEN)
+      ======================== */
+      function handlePlotClick(slotIdx, plotIdx, isLocked) {
+        if (slotIdx !== playerState.slotIndex) {
+          const owner = getOwnerBySlot(slotIdx);
+          const nm = owner ? owner.char.name : 'teman';
+          showToast('Ini kebun milik ' + nm + '. Kamu boleh melihat-lihat, tapi tidak boleh mengambil ya!');
+          return;
+        }
+
+        if (isLocked) {
+          openBuyPlotModal(plotIdx);
+          return;
+        }
+
+        const plot = playerState.plots[plotIdx];
+        if (!plot) {
+          openPlantModal(plotIdx);
+          return;
+        }
+
+        if (Date.now() >= plot.finishAt) {
+          harvestPlot(plotIdx);
+        } else {
+          openCareModal(plotIdx);
+        }
+      }
+
+      function openBuyPlotModal(plotIdx) {
+        const price = PLOT_UNLOCK_PRICES[plotIdx] || 150;
+        const canBuy = playerState.cash >= price;
+        openModal('Beli Petak Tanah #' + (plotIdx + 1), `
+          <div class="item-card">
+            <div class="item-info">
+              <div class="item-title">Petak Kebun Nomor ${plotIdx + 1}</div>
+              <div class="item-desc">Buka petak ini supaya kamu bisa menanam lebih banyak pohon sawit!</div>
+              <div class="item-desc" style="color:#78350F;">Harga Buka Petak: <strong>${fmtNum(price)} Cash</strong></div>
+              <div class="item-desc">Uangmu Sekarang: <strong>${fmtNum(playerState.cash)} Cash</strong></div>
+            </div>
+            <button type="button" class="btn-primary" id="btn-confirm-buy-plot" ${canBuy ? '' : 'disabled'}>
+              Beli Petak Ini (${fmtNum(price)})
+            </button>
+          </div>
+          ${!canBuy ? `<p style="font-size:13px; font-weight:800; color:#C2410C;">Uangmu belum cukup! Panen dan jual sawit dulu di Pabrik TBS ya.</p>` : ''}
+        `);
+
+        const btn = document.getElementById('btn-confirm-buy-plot');
+        if (btn) {
+          btn.onclick = () => {
+            if (playerState.cash < price) return;
+            playerState.cash -= price;
+            playerState.unlockedPlots[plotIdx] = true;
+            playSound('cling');
+            showToast('Yeay! Petak #' + (plotIdx + 1) + ' sekarang sudah terbuka!');
+            saveCurrentAccount(false);
+            broadcastState();
+            updateHUD();
+            renderGardens();
+            renderLeaderboard();
+            closeModal();
+          };
+        }
+      }
+
+      function rollMutation(plot, slotPlots) {
+        const seed = getSeedById(plot.seedId);
+        const fenceBonus = FENCES[playerState.fenceLevel].mutBonus;
+        const planterBonus = PLANTERS[playerState.planterId].mutBonus;
+        const hasShadow = slotPlots.some(p => p && p.seedId === 's13');
+        const totalBonus = fenceBonus + planterBonus + (hasShadow ? 5 : 0);
+        const multSerum = plot.serum ? 2 : 1;
+
+        const r = Math.random() * 100;
+        const dChance = (1 + totalBonus * 0.15) * multSerum;
+        const eChance = (3 + totalBonus * 0.3) * multSerum;
+        const gChance = (6 + totalBonus * 0.5) * multSerum;
+        const sChance = (12 + totalBonus * 0.8) * multSerum;
+
+        let chosen = 'normal';
+        if (r < dChance) chosen = 'diamond';
+        else if (r < dChance + eChance) chosen = 'emerald';
+        else if (r < dChance + eChance + gChance) chosen = 'gold';
+        else if (r < dChance + eChance + gChance + sChance) chosen = 'silver';
+
+        if (seed.id === 's15' && chosen === 'normal') chosen = 'silver';
+        return chosen;
+      }
+
+      function openPlantModal(plotIdx) {
+        const owned = SEEDS.filter(s => (playerState.seeds[s.id] || 0) > 0);
+        const planter = PLANTERS[playerState.planterId];
+
+        if (owned.length === 0) {
+          openModal('Tanam Bibit Sawit', `
+            <p style="font-weight:700;">Kamu belum punya bibit di tas! Klik <strong>Toko Bibit</strong> di Plaza Tengah untuk beli bibit dulu.</p>
+            <button type="button" class="btn-primary" id="btn-go-seedshop">Buka Toko Bibit</button>
+          `);
+          document.getElementById('btn-go-seedshop').onclick = () => openSeedShopModal();
+          return;
+        }
+
+        let html = `<p style="font-size:13px; font-weight:700;">Alat Tanam: <strong>${planter.name}</strong> (bisa tanam sampai <strong>${planter.count} petak</strong> sekaligus).</p>`;
+        owned.forEach(s => {
+          const qty = playerState.seeds[s.id];
+          html += `
+            <div class="item-card">
+              <div class="item-info">
+                <div class="item-title"><span class="rarity-badge r-${s.rarity}">${s.rarity}</span> ${s.name} (Punya: ${qty})</div>
+                <div class="item-desc">Tumbuh: ${fmtTime(s.growSec)} | Hasil: ${s.yieldTbs} TBS | Jual: ${fmtNum(s.sellPrice)}</div>
+              </div>
+              <button type="button" class="btn-success btn-do-plant" data-seed="${s.id}">Tanam</button>
+            </div>
+          `;
+        });
+
+        openModal('Pilih Bibit untuk Ditanam', html);
+        document.querySelectorAll('.btn-do-plant').forEach(btn => {
+          btn.onclick = () => {
+            plantSeedAt(plotIdx, btn.getAttribute('data-seed'));
+            closeModal();
+          };
+        });
+      }
+
+      function plantSeedAt(startPlotIdx, seedId) {
+        const seed = getSeedById(seedId);
+        const planter = PLANTERS[playerState.planterId];
+        let toPlant = planter.count;
+        let plantedCount = 0;
+
+        const tryIndices = [startPlotIdx];
+        for (let i = 0; i < 12; i++) {
+          if (i !== startPlotIdx) tryIndices.push(i);
+        }
+
+        const now = Date.now();
+        for (const idx of tryIndices) {
+          if (toPlant <= 0) break;
+          if ((playerState.seeds[seedId] || 0) <= 0) break;
+          if (playerState.unlockedPlots[idx] && !playerState.plots[idx]) {
+            playerState.seeds[seedId]--;
+            playerState.plots[idx] = {
+              seedId: seed.id,
+              plantedAt: now,
+              finishAt: now + seed.growSec * 1000,
+              serum: false,
+              mutation: null
+            };
+            toPlant--;
+            plantedCount++;
+          }
+        }
+
+        if (plantedCount > 0) {
+          playSound('plop');
+          showToast('Berhasil menanam ' + plantedCount + ' ' + seed.name + '!');
+          if (seed.id === 's15') {
+            const msg = 'PENGUMUMAN: ' + currentUsername + ' menanam Bibit Sawit Kayangan (Divine)!';
+            showAnnouncement(msg);
+            if (sbChannel) sbChannel.send({ type: 'broadcast', event: 'announce', payload: { text: msg } });
+          }
+          saveCurrentAccount(false);
+          broadcastState();
+          renderGardens();
+        }
+      }
+
+      function openCareModal(plotIdx) {
+        const plot = playerState.plots[plotIdx];
+        if (!plot) return;
+        const seed = getSeedById(plot.seedId);
+        const remSec = Math.max(0, (plot.finishAt - Date.now()) / 1000);
+
+        let html = `
+          <div class="item-card">
+            <div class="item-info">
+              <div class="item-title"><span class="rarity-badge r-${seed.rarity}">${seed.rarity}</span> ${seed.name}</div>
+              <div class="item-desc">Sisa waktu tumbuh: <strong>${fmtTime(remSec)}</strong> ${plot.serum ? '| Serum Mutasi 2x AKTIF' : ''}</div>
+              ${seed.passive ? `<div class="item-desc">Pasif: ${seed.passive}</div>` : ''}
+            </div>
+          </div>
+          <p style="font-size:13px; font-weight:800;">Pakai Item Perawatan dari Tas:</p>
+        `;
+
+        CARE_ITEMS.forEach(item => {
+          const qty = playerState.careItems[item.id] || 0;
+          html += `
+            <div class="item-card">
+              <div class="item-info">
+                <div class="item-title">${item.name} (Punya: ${qty})</div>
+                <div class="item-desc">${item.desc}</div>
+              </div>
+              <button type="button" class="btn-primary btn-use-care" data-care="${item.id}" ${qty <= 0 ? 'disabled' : ''}>Pakai</button>
+            </div>
+          `;
+        });
+
+        openModal('Rawat Pohon Sawit', html);
+        document.querySelectorAll('.btn-use-care').forEach(btn => {
+          btn.onclick = () => useCareItem(plotIdx, btn.getAttribute('data-care'));
+        });
+      }
+
+      function useCareItem(plotIdx, careId) {
+        const plot = playerState.plots[plotIdx];
+        if (!plot || (playerState.careItems[careId] || 0) <= 0) return;
+        const item = CARE_ITEMS.find(c => c.id === careId);
+        if (!item) return;
+
+        if (item.type === 'mut') {
+          if (plot.serum) { showToast('Pohon ini sudah memakai Serum Mutasi!'); return; }
+          plot.serum = true;
+        } else if (item.type === 'pct') {
+          const rem = Math.max(0, plot.finishAt - Date.now());
+          plot.finishAt -= rem * item.val;
+        } else if (item.type === 'sec') {
+          plot.finishAt -= item.val * 1000;
+        }
+
+        playerState.careItems[careId]--;
+        playSound('plop');
+        showToast('Berhasil memakai ' + item.name + '!');
+        checkPlotMaturity();
+        saveCurrentAccount(false);
+        broadcastState();
+        renderGardens();
+        if (Date.now() >= plot.finishAt) closeModal();
+        else openCareModal(plotIdx);
+      }
+
+      function harvestPlot(plotIdx) {
+        const plot = playerState.plots[plotIdx];
+        if (!plot) return;
+        const seed = getSeedById(plot.seedId);
+        const harvester = HARVESTERS[playerState.harvesterId];
+
+        if (playerState.bag.length + seed.yieldTbs > harvester.bagCap) {
+          showToast('Tas TBS penuh! Jual dulu di Pabrik TBS atau upgrade alat panen.');
+          return;
+        }
+
+        const mutId = plot.mutation || rollMutation(plot, playerState.plots);
+        const mut = getMutById(mutId);
+
+        for (let i = 0; i < seed.yieldTbs; i++) {
+          playerState.bag.push({ seedId: seed.id, mutId: mut.id });
+        }
+
+        if (seed.id === 's14' || seed.id === 's15') {
+          const now = Date.now();
+          plot.plantedAt = now;
+          plot.finishAt = now + 12 * 3600 * 1000;
+          plot.mutation = null;
+          plot.serum = false;
+        } else {
+          playerState.plots[plotIdx] = null;
+        }
+
+        playSound('pop');
+        showToast(`Panen +${seed.yieldTbs} TBS ${seed.name} (${mut.name} ${mut.mult}x)!`);
+        saveCurrentAccount(false);
+        broadcastState();
+        updateHUD();
+        renderGardens();
+      }
+
+      function checkPlotMaturity() {
+        const now = Date.now();
+        let changed = false;
+        playerState.plots.forEach(p => {
+          if (p && now >= p.finishAt && !p.mutation) {
+            p.mutation = rollMutation(p, playerState.plots);
+            changed = true;
+          }
+        });
+        if (changed) {
+          saveCurrentAccount(false);
+          broadcastState();
+          renderGardens();
+        }
+      }
+
+      /* ========================
+         13. TOKO BIBIT, TOKO ALAT, PABRIK TBS
+      ======================== */
+      function openSeedShopModal() {
+        computeGlobalStock();
+        const rem = getRestockRemainingSec();
+        let html = `<p style="font-size:13px; font-weight:800; color:#78350F;">Stok berganti global dalam: <strong id="modal-shop-timer">${fmtTime(rem)}</strong></p>`;
+
+        SEEDS.forEach(s => {
+          const stock = globalStock[s.id] || 0;
+          const owned = playerState.seeds[s.id] || 0;
+          html += `
+            <div class="item-card">
+              <div class="item-info">
+                <div class="item-title"><span class="rarity-badge r-${s.rarity}">${s.rarity}</span> ${s.name}</div>
+                <div class="item-desc">Harga: ${fmtNum(s.price)} | Tumbuh: ${fmtTime(s.growSec)} | Hasil: ${s.yieldTbs} TBS | Jual: ${fmtNum(s.sellPrice)}</div>
+                ${s.passive ? `<div class="item-desc" style="color:#78350F;">Pasif: ${s.passive}</div>` : ''}
+                <div class="item-desc">Stok Toko: <strong>${stock}</strong> | Di Tas Kamu: <strong>${owned}</strong></div>
+              </div>
+              <button type="button" class="btn-primary btn-buy-seed" data-seed="${s.id}" ${(stock <= 0 || playerState.cash < s.price) ? 'disabled' : ''}>
+                Beli (${fmtNum(s.price)})
+              </button>
+            </div>
+          `;
+        });
+
+        openModal('Toko Bibit Sawit', html);
+        document.querySelectorAll('.btn-buy-seed').forEach(btn => {
+          btn.onclick = () => {
+            const sid = btn.getAttribute('data-seed');
+            const s = getSeedById(sid);
+            if ((globalStock[sid] || 0) <= 0 || playerState.cash < s.price) return;
+            playerState.cash -= s.price;
+            globalStock[sid]--;
+            playerState.seeds[sid] = (playerState.seeds[sid] || 0) + 1;
+            playSound('cling');
+            saveCurrentAccount(false);
+            broadcastState();
+            updateHUD();
+            renderLeaderboard();
+            openSeedShopModal();
+          };
+        });
+      }
+
+      let toolTab = 'planter';
+      function openToolShopModal() {
+        let content = '';
+        if (toolTab === 'planter') {
+          PLANTERS.forEach(p => {
+            const owned = playerState.planterId >= p.id;
+            content += `
+              <div class="item-card">
+                <div class="item-info">
+                  <div class="item-title">${p.name}</div>
+                  <div class="item-desc">${p.desc}</div>
+                </div>
+                <button type="button" class="btn-primary btn-buy-planter" data-id="${p.id}" ${(owned || playerState.cash < p.price) ? 'disabled' : ''}>
+                  ${owned ? 'Dimiliki' : 'Beli (' + fmtNum(p.price) + ')'}
+                </button>
+              </div>
+            `;
+          });
+        } else if (toolTab === 'harvester') {
+          HARVESTERS.forEach(h => {
+            const owned = playerState.harvesterId >= h.id;
+            content += `
+              <div class="item-card">
+                <div class="item-info">
+                  <div class="item-title">${h.name}</div>
+                  <div class="item-desc">${h.desc}</div>
+                </div>
+                <button type="button" class="btn-primary btn-buy-harvester" data-id="${h.id}" ${(owned || playerState.cash < h.price) ? 'disabled' : ''}>
+                  ${owned ? 'Dimiliki' : 'Beli (' + fmtNum(h.price) + ')'}
+                </button>
+              </div>
+            `;
+          });
+        } else if (toolTab === 'care') {
+          CARE_ITEMS.forEach(c => {
+            const qty = playerState.careItems[c.id] || 0;
+            content += `
+              <div class="item-card">
+                <div class="item-info">
+                  <div class="item-title">${c.name} (Punya: ${qty})</div>
+                  <div class="item-desc">${c.desc}</div>
+                </div>
+                <button type="button" class="btn-primary btn-buy-care" data-id="${c.id}" ${playerState.cash < c.price ? 'disabled' : ''}>
+                  Beli (${fmtNum(c.price)})
+                </button>
+              </div>
+            `;
+          });
+        } else if (toolTab === 'fence') {
+          FENCES.forEach(f => {
+            const owned = playerState.fenceLevel >= f.level;
+            content += `
+              <div class="item-card">
+                <div class="item-info">
+                  <div class="item-title">${f.name}</div>
+                  <div class="item-desc">Tampilan pagar keren + Bonus Mutasi: +${f.mutBonus}%</div>
+                </div>
+                <button type="button" class="btn-primary btn-buy-fence" data-level="${f.level}" ${(owned || playerState.cash < f.price) ? 'disabled' : ''}>
+                  ${owned ? 'Aktif' : 'Upgrade (' + fmtNum(f.price) + ')'}
+                </button>
+              </div>
+            `;
+          });
+        }
+
+        const html = `
+          <div class="tab-bar">
+            <button type="button" class="tab-btn ${toolTab === 'planter' ? 'active' : ''}" data-tab="planter">Alat Tanam</button>
+            <button type="button" class="tab-btn ${toolTab === 'harvester' ? 'active' : ''}" data-tab="harvester">Alat Panen & Tas</button>
+            <button type="button" class="tab-btn ${toolTab === 'care' ? 'active' : ''}" data-tab="care">Pupuk & Perawatan</button>
+            <button type="button" class="tab-btn ${toolTab === 'fence' ? 'active' : ''}" data-tab="fence">Upgrade Pagar</button>
+          </div>
+          ${content}
+        `;
+
+        openModal('Toko Alat & Upgrade Pagar', html);
+        document.querySelectorAll('.tab-btn').forEach(b => {
+          b.onclick = () => { toolTab = b.getAttribute('data-tab'); openToolShopModal(); };
+        });
+
+        document.querySelectorAll('.btn-buy-planter').forEach(b => {
+          b.onclick = () => {
+            const id = parseInt(b.getAttribute('data-id'), 10);
+            const p = PLANTERS[id];
+            if (playerState.cash < p.price) return;
+            playerState.cash -= p.price;
+            playerState.planterId = id;
+            playSound('cling');
+            saveCurrentAccount(false); broadcastState(); updateHUD(); renderLeaderboard(); openToolShopModal();
+          };
+        });
+
+        document.querySelectorAll('.btn-buy-harvester').forEach(b => {
+          b.onclick = () => {
+            const id = parseInt(b.getAttribute('data-id'), 10);
+            const h = HARVESTERS[id];
+            if (playerState.cash < h.price) return;
+            playerState.cash -= h.price;
+            playerState.harvesterId = id;
+            playSound('cling');
+            saveCurrentAccount(false); broadcastState(); updateHUD(); renderLeaderboard(); openToolShopModal();
+          };
+        });
+
+        document.querySelectorAll('.btn-buy-care').forEach(b => {
+          b.onclick = () => {
+            const cid = b.getAttribute('data-id');
+            const c = CARE_ITEMS.find(x => x.id === cid);
+            if (!c || playerState.cash < c.price) return;
+            playerState.cash -= c.price;
+            playerState.careItems[cid] = (playerState.careItems[cid] || 0) + 1;
+            playSound('cling');
+            saveCurrentAccount(false); broadcastState(); updateHUD(); renderLeaderboard(); openToolShopModal();
+          };
+        });
+
+        document.querySelectorAll('.btn-buy-fence').forEach(b => {
+          b.onclick = () => {
+            const lv = parseInt(b.getAttribute('data-level'), 10);
+            const f = FENCES[lv];
+            if (playerState.cash < f.price) return;
+            playerState.cash -= f.price;
+            playerState.fenceLevel = lv;
+            playSound('cling');
+            showToast('Pagar kebun di-upgrade ke ' + f.name + '!');
+            saveCurrentAccount(false); broadcastState(); updateHUD(); renderGardens(); renderLeaderboard(); openToolShopModal();
+          };
+        });
+      }
+
+      function openFactoryModal() {
+        if (playerState.bag.length === 0) {
+          openModal('Pabrik TBS (Jual Sawit)', `<p style="font-weight:700;">Tas TBS kamu masih kosong. Panen dulu sawit yang sudah matang di kebunmu ya!</p>`);
+          return;
+        }
+
+        const groups = {};
+        let totalValue = 0;
+        playerState.bag.forEach(item => {
+          const key = item.seedId + '_' + item.mutId;
+          if (!groups[key]) groups[key] = { seedId: item.seedId, mutId: item.mutId, count: 0 };
+          groups[key].count++;
+        });
+
+        let html = '';
+        Object.values(groups).forEach(g => {
+          const s = getSeedById(g.seedId);
+          const m = getMutById(g.mutId);
+          const val = Math.floor(s.sellPrice * m.mult * g.count);
+          totalValue += val;
+          html += `
+            <div class="item-card">
+              <div class="item-info">
+                <div class="item-title">${s.name} x${g.count}</div>
+                <div class="item-desc">Mutasi: <strong>${m.name} (${m.mult}x)</strong> | Nilai: <strong>${fmtNum(val)} Cash</strong></div>
+              </div>
+            </div>
+          `;
+        });
+
+        html += `<button type="button" class="btn-success" id="btn-sell-all" style="font-size:16px; padding:12px;">Jual Semua Sawit (+${fmtNum(totalValue)} Cash)</button>`;
+        openModal('Pabrik TBS (Jual Sawit)', html);
+
+        document.getElementById('btn-sell-all').onclick = () => {
+          playerState.cash += totalValue;
+          playerState.bag = [];
+          playSound('cling');
+          showToast('Berhasil jual sawit! Dapat +' + fmtNum(totalValue) + ' Cash!');
+          saveCurrentAccount(false);
+          broadcastState();
+          updateHUD();
+          renderLeaderboard();
+          closeModal();
+        };
+      }
+
+      /* ========================
+         14. FULL ADMIN PANEL (5 TAB)
+      ======================== */
+      let adminTab = 'gift';
+
+      function openAdminModal() {
+        if (!hasAdminAccess()) return;
+        const playersArr = Object.values(roomPlayers);
+        const playerOpts = playersArr.map(p => `<option value="${p.id}">Kebun ${p.slotIndex + 1}: ${p.char.name}${p.id === myId ? ' (Saya)' : ''}</option>`).join('');
+        const seedOpts = SEEDS.map(s => `<option value="${s.id}">[${s.rarity}] ${s.name}</option>`).join('');
+        const mutOpts = MUTATIONS.map(m => `<option value="${m.id}">${m.name} (${m.mult}x)</option>`).join('');
+
+        let body = '';
+        if (adminTab === 'gift') {
+          body = `
+            <div class="form-group">
+              <label for="adm-target">Pilih Pemain Tujuan</label>
+              <select id="adm-target" class="select-input">${playerOpts}</select>
+            </div>
+
+            <div class="item-card">
+              <div class="item-info">
+                <div class="item-title">Gift Duit (Cash)</div>
+                <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:6px;">
+                  <input id="adm-cash-amt" class="text-input" type="number" value="10000" style="width:140px;" />
+                  <button type="button" class="btn-primary" id="adm-send-cash">Kirim Duit</button>
+                  <button type="button" class="adm-quick-cash" data-amt="10000">+10K</button>
+                  <button type="button" class="adm-quick-cash" data-amt="1000000">+1M</button>
+                  <button type="button" class="adm-quick-cash" data-amt="1000000000">+1B</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="item-card">
+              <div class="item-info">
+                <div class="item-title">Gift Bibit Sawit</div>
+                <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:6px;">
+                  <select id="adm-seed-id" class="select-input" style="flex:1; min-width:160px;">${seedOpts}</select>
+                  <input id="adm-seed-qty" class="text-input" type="number" value="5" min="1" max="99" style="width:80px;" />
+                  <button type="button" class="btn-success" id="adm-send-seed">Kirim Bibit</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="item-card">
+              <div class="item-info">
+                <div class="item-title">Gift Sawit / TBS (Langsung ke Tas)</div>
+                <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:6px;">
+                  <select id="adm-tbs-seed" class="select-input" style="flex:1; min-width:140px;">${seedOpts}</select>
+                  <select id="adm-tbs-mut" class="select-input" style="width:150px;">${mutOpts}</select>
+                  <input id="adm-tbs-qty" class="text-input" type="number" value="3" min="1" max="50" style="width:75px;" />
+                  <button type="button" class="btn-primary" id="adm-send-tbs">Kirim Sawit</button>
+                </div>
+              </div>
+            </div>
+          `;
+        } else if (adminTab === 'server') {
+          const srvCards = serverList.map(s => `
+            <div class="item-card">
+              <div class="item-info">
+                <div class="item-title">${s.name} (${s.code})</div>
+                <div class="item-desc">Tipe: ${s.privacy} ${playerState.serverCode === s.code ? '| SEDANG AKTIF' : ''}</div>
+              </div>
+              <button type="button" class="btn-primary btn-switch-srv" data-code="${s.code}" ${playerState.serverCode === s.code ? 'disabled' : ''}>
+                ${playerState.serverCode === s.code ? 'Aktif' : 'Masuk'}
+              </button>
+            </div>
+          `).join('');
+
+          body = `
+            <div class="item-card">
+              <div class="item-info">
+                <div class="item-title">Buat Server Baru</div>
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:8px;">
+                  <input id="adm-srv-name" class="text-input" type="text" placeholder="Nama Server (mis: Kebun Ahmad)" />
+                  <input id="adm-srv-code" class="text-input" type="text" placeholder="Kode Room (mis: VIP-2)" maxlength="12" />
+                </div>
+                <div style="display:flex; gap:8px; margin-top:8px; align-items:center;">
+                  <select id="adm-srv-priv" class="select-input" style="width:150px;">
+                    <option value="Publik">Publik</option>
+                    <option value="Privat">Privat</option>
+                  </select>
+                  <button type="button" class="btn-success" id="adm-create-srv">Buat Server</button>
+                </div>
+              </div>
+            </div>
+            <p style="font-size:13px; font-weight:800;">Daftar Server Aktif:</p>
+            ${srvCards}
+          `;
+        } else if (adminTab === 'stock') {
+          const checks = SEEDS.map(s => `
+            <label class="check-item">
+              <input type="checkbox" class="adm-stock-chk" value="${s.id}" ${(nextForcedStockIds ? nextForcedStockIds.includes(s.id) : s.id === 's1' || s.id === 's15') ? 'checked' : ''} />
+              <span>${s.name}</span>
+            </label>
+          `).join('');
+          body = `
+            <p style="font-size:13px; font-weight:800;">Pilih bibit apa saja yang akan muncul di Toko Bibit berikutnya:</p>
+            <div class="checkbox-grid">${checks}</div>
+            <div class="tab-bar" style="margin-top:8px;">
+              <button type="button" class="btn-primary" id="adm-apply-next-stock">Terapkan ke Stok Berikutnya</button>
+              <button type="button" class="btn-success" id="adm-restock-now">Restock Sekarang!</button>
+            </div>
+          `;
+        } else if (adminTab === 'giant') {
+          body = `
+            <div class="item-card">
+              <div class="item-info">
+                <div class="item-title">Kasih Buah Sawit Mutasi Gede (50x) di Kebun Orang</div>
+                <div class="item-desc">Buah raksasa bercahaya emas akan langsung muncul di salah satu petak kebun target!</div>
+                <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:10px;">
+                  <select id="adm-giant-target" class="select-input" style="flex:1; min-width:180px;">${playerOpts}</select>
+                  <select id="adm-giant-seed" class="select-input" style="flex:1; min-width:180px;">${seedOpts}</select>
+                  <button type="button" class="btn-primary" id="adm-spawn-giant">Munculkan Mutasi Gede!</button>
+                </div>
+              </div>
+            </div>
+          `;
+        } else if (adminTab === 'time') {
+          body = `
+            <p style="font-size:13px; font-weight:800;">Setel Waktu Peta (Siang / Malam) Seketika:</p>
+            <div class="tab-bar">
+              <button type="button" class="adm-time-btn btn-primary" data-t="Pagi">Pagi</button>
+              <button type="button" class="adm-time-btn btn-primary" data-t="Siang">Siang</button>
+              <button type="button" class="adm-time-btn btn-primary" data-t="Sore">Sore</button>
+              <button type="button" class="adm-time-btn btn-success" data-t="Malam">Malam (Lampu Nyala)</button>
+              <button type="button" class="adm-time-btn" data-t="AUTO">Otomatis</button>
+            </div>
+            <div class="form-group" style="margin-top:10px;">
+              <label for="adm-ann-txt">Kirim Pengumuman ke Semua Pemain</label>
+              <div style="display:flex; gap:8px;">
+                <input id="adm-ann-txt" class="text-input" type="text" placeholder="Tulis pengumuman..." />
+                <button type="button" class="btn-danger" id="adm-ann-btn">Kirim</button>
+              </div>
+            </div>
+          `;
+        }
+
+        const html = `
+          <div class="tab-bar">
+            <button type="button" class="tab-btn ${adminTab === 'gift' ? 'active' : ''}" data-atab="gift">Gift Semuanya</button>
+            <button type="button" class="tab-btn ${adminTab === 'server' ? 'active' : ''}" data-atab="server">Buat Server</button>
+            <button type="button" class="tab-btn ${adminTab === 'stock' ? 'active' : ''}" data-atab="stock">Setel Stok</button>
+            <button type="button" class="tab-btn ${adminTab === 'giant' ? 'active' : ''}" data-atab="giant">Mutasi Gede</button>
+            <button type="button" class="tab-btn ${adminTab === 'time' ? 'active' : ''}" data-atab="time">Siang / Malam</button>
+          </div>
+          ${body}
+        `;
+
+        openModal('Admin Panel (' + currentUsername + ')', html);
+
+        document.querySelectorAll('[data-atab]').forEach(b => {
+          b.onclick = () => { adminTab = b.getAttribute('data-atab'); openAdminModal(); };
+        });
+
+        // Bind events per tab
+        if (adminTab === 'gift') {
+          const doGiftCash = (amt) => {
+            const tid = document.getElementById('adm-target').value;
+            const target = roomPlayers[tid];
+            if (!target || !amt || amt <= 0) return;
+            if (tid === myId) {
+              playerState.cash += amt;
+              target.cash = playerState.cash;
+            } else {
+              target.cash = (target.cash || 0) + amt;
+            }
+            playSound('admin');
+            showToast('Admin mengirim +' + fmtNum(amt) + ' Cash ke ' + target.char.name + '!');
+            addChatLine('ADMIN', 'Gift +' + fmtNum(amt) + ' Cash untuk ' + target.char.name + '!', true);
+            saveCurrentAccount(false); broadcastState(); updateHUD(); renderLeaderboard();
+          };
+
+          document.getElementById('adm-send-cash').onclick = () => {
+            doGiftCash(parseInt(document.getElementById('adm-cash-amt').value, 10) || 0);
+          };
+          document.querySelectorAll('.adm-quick-cash').forEach(b => {
+            b.onclick = () => doGiftCash(parseInt(b.getAttribute('data-amt'), 10));
+          });
+
+          document.getElementById('adm-send-seed').onclick = () => {
+            const tid = document.getElementById('adm-target').value;
+            const sid = document.getElementById('adm-seed-id').value;
+            const qty = Math.max(1, parseInt(document.getElementById('adm-seed-qty').value, 10) || 1);
+            const target = roomPlayers[tid];
+            const seed = getSeedById(sid);
+            if (!target) return;
+            if (tid === myId) {
+              playerState.seeds[sid] = (playerState.seeds[sid] || 0) + qty;
+            }
+            playSound('admin');
+            showToast('Admin mengirim ' + qty + 'x ' + seed.name + ' ke ' + target.char.name + '!');
+            addChatLine('ADMIN', 'Gift ' + qty + 'x ' + seed.name + ' untuk ' + target.char.name + '!', true);
+            saveCurrentAccount(false);
+          };
+
+          document.getElementById('adm-send-tbs').onclick = () => {
+            const tid = document.getElementById('adm-target').value;
+            const sid = document.getElementById('adm-tbs-seed').value;
+            const mid = document.getElementById('adm-tbs-mut').value;
+            const qty = Math.max(1, parseInt(document.getElementById('adm-tbs-qty').value, 10) || 1);
+            const target = roomPlayers[tid];
+            const seed = getSeedById(sid);
+            const mut = getMutById(mid);
+            if (!target) return;
+            if (tid === myId) {
+              for (let i = 0; i < qty; i++) playerState.bag.push({ seedId: sid, mutId: mid });
+              updateHUD();
+            }
+            playSound('admin');
+            showToast('Admin mengirim ' + qty + 'x TBS ' + seed.name + ' (' + mut.name + ') ke ' + target.char.name + '!');
+            addChatLine('ADMIN', 'Gift ' + qty + 'x TBS ' + seed.name + ' (' + mut.name + ') untuk ' + target.char.name + '!', true);
+            saveCurrentAccount(false);
+          };
+        } else if (adminTab === 'server') {
+          document.getElementById('adm-create-srv').onclick = () => {
+            const nm = document.getElementById('adm-srv-name').value.trim();
+            const cd = document.getElementById('adm-srv-code').value.trim().toUpperCase();
+            const pr = document.getElementById('adm-srv-priv').value;
+            if (!nm || !cd) { showToast('Isi Nama Server dan Kode Room dulu ya!'); return; }
+            if (serverList.some(s => s.code === cd)) { showToast('Kode room sudah dipakai!'); return; }
+            serverList.push({ code: cd, name: nm, privacy: pr, isAdminRoom: false });
+            saveServers();
+            playSound('admin');
+            showToast('Server "' + nm + '" berhasil dibuat!');
+            openAdminModal();
+          };
+          document.querySelectorAll('.btn-switch-srv').forEach(b => {
+            b.onclick = () => {
+              switchServerRoom(b.getAttribute('data-code'));
+              closeModal();
+            };
+          });
+        } else if (adminTab === 'stock') {
+          const getChecked = () => Array.from(document.querySelectorAll('.adm-stock-chk:checked')).map(c => c.value);
+          document.getElementById('adm-apply-next-stock').onclick = () => {
+            const ids = getChecked();
+            if (ids.length === 0) { showToast('Pilih minimal 1 bibit dulu ya!'); return; }
+            nextForcedStockIds = ids;
+            playSound('admin');
+            showToast('Stok Toko Bibit berikutnya sudah disetel (' + ids.length + ' bibit)!');
+          };
+          document.getElementById('adm-restock-now').onclick = () => {
+            const ids = getChecked();
+            if (ids.length > 0) nextForcedStockIds = ids;
+            shopSeedOffset++;
+            computeGlobalStock(true);
+            playSound('admin');
+            showToast('Toko Bibit langsung di-restock sekarang!');
+          };
+        } else if (adminTab === 'giant') {
+          document.getElementById('adm-spawn-giant').onclick = () => {
+            const tid = document.getElementById('adm-giant-target').value;
+            const sid = document.getElementById('adm-giant-seed').value;
+            const target = roomPlayers[tid];
+            if (!target) return;
+            const seed = getSeedById(sid);
+            // Cari petak kosong yang terbuka, atau timpa petak 0
+            let chosenPlot = 0;
+            for (let i = 0; i < 12; i++) {
+              const unl = target.unlockedPlots ? target.unlockedPlots[i] : i < 4;
+              if (unl && (!target.plots || !target.plots[i])) { chosenPlot = i; break; }
+            }
+            if (!target.plots) target.plots = Array.from({ length: 12 }, () => null);
+            const giantTree = {
+              seedId: sid,
+              plantedAt: Date.now() - 10000,
+              finishAt: Date.now() - 1000,
+              serum: true,
+              mutation: 'giant'
+            };
+            target.plots[chosenPlot] = giantTree;
+            if (tid === myId) {
+              playerState.plots[chosenPlot] = giantTree;
+              saveCurrentAccount(false);
+            }
+            playSound('admin');
+            const msg = 'ADMIN ' + currentUsername + ' memunculkan SAWIT MUTASI GEDE (' + seed.name + ', 50x) di Kebun ' + target.char.name + '!';
+            showAnnouncement(msg);
+            addChatLine('ADMIN', msg, true);
+            broadcastState();
+            renderGardens();
+            closeModal();
+          };
+        } else if (adminTab === 'time') {
+          document.querySelectorAll('.adm-time-btn').forEach(b => {
+            b.onclick = () => {
+              const t = b.getAttribute('data-t');
+              timeOverride = t === 'AUTO' ? null : t;
+              updateDayNight();
+              playSound('pop');
+              showToast('Waktu peta diubah ke: ' + t);
+            };
+          });
+          document.getElementById('adm-ann-btn').onclick = () => {
+            const txt = document.getElementById('adm-ann-txt').value.trim();
+            if (!txt) return;
+            const msg = '[ADMIN ' + currentUsername + ']: ' + txt;
+            showAnnouncement(msg);
+            addChatLine('ADMIN', txt, true);
+            if (sbChannel) sbChannel.send({ type: 'broadcast', event: 'announce', payload: { text: msg } });
+            document.getElementById('adm-ann-txt').value = '';
+          };
+        }
+      }
+
+      /* ========================
+         15. SUPABASE ONLINE SETUP MODAL
+      ======================== */
+      function openSupabaseModal() {
+        const sqlText = `-- Setup Supabase untuk Tycoon Sawit (6 Pemain per Room)
+create table if not exists sawit_rooms (
+  room_code text primary key,
+  server_name text not null,
+  created_by text,
+  created_at timestamptz default now()
+);
+
+create table if not exists sawit_players (
+  username text primary key,
+  room_code text not null,
+  cash bigint default 1000,
+  updated_at timestamptz default now()
+);
+
+alter table sawit_rooms enable row level security;
+alter table sawit_players enable row level security;
+create policy "Public access rooms" on sawit_rooms for all using (true) with check (true);
+create policy "Public access players" on sawit_players for all using (true) with check (true);`;
+
+        openModal('Setup Multiplayer Online (Supabase)', `
+          <div class="status-msg ${sbConnected ? 'ok' : 'info'}" style="display:block;">
+            Status Koneksi: <strong>${sbConnected ? 'TERHUBUNG ONLINE (' + sbConfig.room + ')' : 'Mode Lokal (Offline)'}</strong>
+          </div>
+          <div class="form-group">
+            <label for="m-sb-url">Supabase URL</label>
+            <input id="m-sb-url" class="text-input" type="text" value="${sbConfig.url}" placeholder="https://xxxx.supabase.co" />
+          </div>
+          <div class="form-group">
+            <label for="m-sb-key">Supabase Anon Key</label>
+            <input id="m-sb-key" class="text-input" type="password" value="${sbConfig.key}" placeholder="eyJhbGciOi..." />
+          </div>
+          <div class="form-group">
+            <label for="m-sb-room">Kode Room (Maksimal 6 Kebun)</label>
+            <input id="m-sb-room" class="text-input" type="text" value="${sbConfig.room}" maxlength="16" />
+          </div>
+          <div class="tab-bar">
+            <button type="button" class="btn-primary" id="btn-sb-connect">Hubungkan ke Supabase</button>
+            <button type="button" id="btn-copy-sql">Salin Script SQL</button>
+          </div>
+          <pre class="sql-box">${sqlText}</pre>
+        `);
+
+        document.getElementById('btn-copy-sql').onclick = () => {
+          const ta = document.createElement('textarea');
+          ta.value = sqlText;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          ta.remove();
+          showToast('Script SQL Supabase berhasil disalin!');
+        };
+
+        document.getElementById('btn-sb-connect').onclick = async () => {
+          const url = document.getElementById('m-sb-url').value.trim();
+          const key = document.getElementById('m-sb-key').value.trim();
+          const room = (document.getElementById('m-sb-room').value.trim() || 'SAWIT-1').toUpperCase();
+          if (!url || !key) { showToast('Isi URL dan Anon Key Supabase dulu ya!'); return; }
+          sbConfig = { url, key, room };
+          try { localStorage.setItem(SB_CONFIG_KEY, JSON.stringify(sbConfig)); } catch (e) {}
+          try {
+            if (!window.supabase) throw new Error('Library Supabase belum siap.');
+            sbClient = window.supabase.createClient(url, key);
+            if (sbChannel) sbClient.removeChannel(sbChannel);
+            const ch = sbClient.channel('tycoon-sawit-' + room, {
+              config: { presence: { key: myId }, broadcast: { self: false } }
+            });
+            ch.on('presence', { event: 'sync' }, () => {
+              const st = ch.presenceState();
+              Object.keys(st).forEach(k => {
+                const p = st[k][0];
+                if (p && p.id !== myId) roomPlayers[p.id] = Object.assign(roomPlayers[p.id] || {}, p);
+              });
+              renderGardens(); renderLeaderboard();
+            });
+            ch.on('broadcast', { event: 'move' }, ({ payload }) => {
+              if (roomPlayers[payload.id]) {
+                roomPlayers[payload.id].x = payload.x;
+                roomPlayers[payload.id].y = payload.y;
+              }
+            });
+            ch.on('broadcast', { event: 'state' }, ({ payload }) => {
+              if (roomPlayers[payload.id]) {
+                roomPlayers[payload.id].cash = payload.cash;
+                roomPlayers[payload.id].fenceLevel = payload.fenceLevel;
+                roomPlayers[payload.id].plots = payload.plots;
+                roomPlayers[payload.id].unlockedPlots = payload.unlockedPlots;
+                renderGardens(); renderLeaderboard();
+              }
+            });
+            ch.on('broadcast', { event: 'chat' }, ({ payload }) => {
+              addChatLine(payload.name, payload.text, payload.isAdmin);
+              if (roomPlayers[payload.id]) {
+                roomPlayers[payload.id].bubble = payload.text;
+                roomPlayers[payload.id].bubbleUntil = Date.now() + 3500;
+              }
+            });
+            ch.on('broadcast', { event: 'announce' }, ({ payload }) => showAnnouncement(payload.text));
+            ch.subscribe(async (status) => {
+              if (status === 'SUBSCRIBED') {
+                sbChannel = ch;
+                sbConnected = true;
+                if (roomPlayers[myId]) await ch.track(roomPlayers[myId]);
+                document.getElementById('btn-hud-sb').textContent = 'Online: ' + room;
+                showToast('Berhasil terhubung ke Supabase Room ' + room + '!');
+                closeModal();
+              }
+            });
+          } catch (err) {
+            showToast('Gagal koneksi Supabase: ' + err.message);
+          }
+        };
+      }
+
+      function broadcastState() {
+        if (roomPlayers[myId]) {
+          roomPlayers[myId].cash = playerState.cash;
+          roomPlayers[myId].fenceLevel = playerState.fenceLevel;
+          roomPlayers[myId].unlockedPlots = playerState.unlockedPlots;
+          roomPlayers[myId].plots = playerState.plots;
+        }
+        if (sbChannel) {
+          sbChannel.send({
+            type: 'broadcast',
+            event: 'state',
+            payload: {
+              id: myId,
+              cash: playerState.cash,
+              fenceLevel: playerState.fenceLevel,
+              unlockedPlots: playerState.unlockedPlots,
+              plots: playerState.plots
+            }
+          });
+        }
+      }
+
+      /* ========================
+         16. MODAL, HUD, LEADERBOARD & CHAT
+      ======================== */
+      function openModal(title, bodyHtml) {
+        activeModal = title;
+        document.getElementById('modal-title').textContent = title;
+        document.getElementById('modal-body').innerHTML = bodyHtml;
+        document.getElementById('modal-backdrop').classList.add('open');
+      }
+
+      function closeModal() {
+        activeModal = null;
+        document.getElementById('modal-backdrop').classList.remove('open');
+      }
+
+      document.getElementById('modal-close').onclick = closeModal;
+      document.getElementById('modal-backdrop').addEventListener('click', (e) => {
+        if (e.target.id === 'modal-backdrop') closeModal();
+      });
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && activeModal) closeModal();
+      });
+
+      function updateHUD() {
+        const nmEl = document.getElementById('hud-name');
+        if (isAdminUser(currentUsername)) {
+          nmEl.innerHTML = `<span class="admin-tag">ADMIN</span>${currentUsername}`;
+        } else {
+          nmEl.textContent = currentUsername;
+        }
+        document.getElementById('hud-cash').textContent = 'Cash: ' + fmtNum(playerState.cash);
+        const cap = HARVESTERS[playerState.harvesterId].bagCap;
+        document.getElementById('hud-bag').textContent = `Tas TBS: ${playerState.bag.length}/${cap}`;
+
+        const srv = serverList.find(s => s.code === playerState.serverCode) || serverList[0];
+        const srvEl = document.getElementById('hud-server');
+        srvEl.textContent = 'Server: ' + srv.name;
+        srvEl.classList.toggle('admin-room', !!srv.isAdminRoom);
+
+        document.getElementById('btn-admin-open').style.display = hasAdminAccess() ? 'inline-flex' : 'none';
+      }
+
+      function renderLeaderboard() {
+        const list = document.getElementById('lb-list');
+        const sorted = Object.values(roomPlayers).sort((a, b) => (b.cash || 0) - (a.cash || 0));
+        list.innerHTML = sorted.map((p, idx) => `
+          <li class="lb-item ${p.id === myId ? 'me' : ''}">
+            <span>${idx + 1}. ${p.char.name}</span>
+            <span>${fmtNum(p.cash || 0)}</span>
+          </li>
+        `).join('');
+
+        // Cek Rank #1 -> Buka tombol Masuk Server Admin!
+        const isRank1 = sorted.length > 0 && sorted[0].id === myId;
+        const btnAdmSrv = document.getElementById('btn-enter-admin-server');
+        if ((isRank1 || isAdminUser(currentUsername)) && playerState.serverCode !== 'ADMIN-VIP') {
+          btnAdmSrv.style.display = 'inline-flex';
+        } else {
+          btnAdmSrv.style.display = 'none';
+        }
+      }
+
+      function addChatLine(name, text, isAdm) {
+        const box = document.getElementById('chat-messages');
+        const div = document.createElement('div');
+        div.className = 'chat-line';
+        div.innerHTML = `${isAdm ? '<span class="admin-tag">ADMIN</span>' : ''}<strong>${name}:</strong> `;
+        div.appendChild(document.createTextNode(text));
+        box.appendChild(div);
+        box.scrollTop = box.scrollHeight;
+      }
+
+      function sendChatOrEmoji(text) {
+        const clean = text.trim();
+        if (!clean) return;
+        playSound('pop');
+        const isAdm = isAdminUser(currentUsername);
+        addChatLine(currentUsername, clean, isAdm);
+        if (roomPlayers[myId]) {
+          roomPlayers[myId].bubble = clean;
+          roomPlayers[myId].bubbleUntil = Date.now() + 3500;
+        }
+        if (sbChannel) {
+          sbChannel.send({
+            type: 'broadcast',
+            event: 'chat',
+            payload: { id: myId, name: currentUsername, text: clean, isAdmin: isAdm }
+          });
+        }
+      }
+
+      /* ========================
+         17. KONTROL JALAN & TOMBOL HUD
+      ======================== */
+      const keys = {};
+      let dpadDir = null;
+
+      window.addEventListener('keydown', (e) => {
+        if (document.activeElement && (document.activeElement.tagName === 'INPUT' || document.activeElement.tagName === 'SELECT')) return;
+        keys[e.key.toLowerCase()] = true;
+      });
+      window.addEventListener('keyup', (e) => {
+        keys[e.key.toLowerCase()] = false;
+      });
+
+      document.querySelectorAll('.dpad-btn').forEach(btn => {
+        const dir = btn.getAttribute('data-dir');
+        const start = (e) => { e.preventDefault(); dpadDir = dir === 'stop' ? null : dir; };
+        const end = () => { dpadDir = null; };
+        btn.addEventListener('mousedown', start);
+        btn.addEventListener('mouseup', end);
+        btn.addEventListener('mouseleave', end);
+        btn.addEventListener('touchstart', start, { passive: false });
+        btn.addEventListener('touchend', end);
+      });
+
+      const gameSvg = document.getElementById('game-svg');
+      gameSvg.addEventListener('click', (e) => {
+        if (!gameStarted || activeModal) return;
+        const pt = gameSvg.createSVGPoint();
+        pt.x = e.clientX;
+        pt.y = e.clientY;
+        const worldLayer = document.getElementById('world-layer');
+        const ctm = worldLayer.getScreenCTM();
+        if (!ctm) return;
+        const worldPt = pt.matrixTransform(ctm.inverse());
+        playerState.targetX = Math.max(40, Math.min(WORLD_W - 40, worldPt.x));
+        playerState.targetY = Math.max(40, Math.min(WORLD_H - 40, worldPt.y));
+        document.getElementById('layer-dest').innerHTML = `
+          <circle cx="${playerState.targetX}" cy="${playerState.targetY}" r="14" fill="none" stroke="#E6A832" stroke-width="3" stroke-dasharray="5 4" />
+        `;
+      });
+
+      document.getElementById('btn-save-game').onclick = () => saveCurrentAccount(true);
+      document.getElementById('btn-sound').onclick = function () {
+        soundOn = !soundOn;
+        this.textContent = 'Suara: ' + (soundOn ? 'ON' : 'OFF');
+      };
+      document.getElementById('btn-dpad').onclick = function () {
+        const dp = document.getElementById('dpad-container');
+        dp.classList.toggle('visible');
+        this.textContent = 'D-Pad: ' + (dp.classList.contains('visible') ? 'ON' : 'OFF');
+      };
+      document.getElementById('btn-home-garden').onclick = () => {
+        const slot = GARDEN_SLOTS[playerState.slotIndex];
+        playerState.targetX = slot.x + slot.w / 2;
+        playerState.targetY = slot.gateSide === 'bottom' ? slot.y + slot.h + 40 : slot.y - 40;
+      };
+      document.getElementById('btn-hud-sb').onclick = openSupabaseModal;
+      document.getElementById('btn-enter-admin-server').onclick = () => switchServerRoom('ADMIN-VIP');
+      document.getElementById('btn-admin-open').onclick = openAdminModal;
+      document.getElementById('btn-logout').onclick = () => {
+        saveCurrentAccount(false);
+        gameStarted = false;
+        document.getElementById('game-wrapper').style.display = 'none';
+        document.getElementById('auth-screen').style.display = 'flex';
+        setAuthStatus('ok', 'Game tersimpan! Kamu sudah keluar dari akun ' + currentUsername + '.');
+      };
+
+      document.getElementById('btn-lb-toggle').onclick = function () {
+        const list = document.getElementById('lb-list');
+        const hidden = list.style.display === 'none';
+        list.style.display = hidden ? 'flex' : 'none';
+        this.textContent = hidden ? 'Tutup' : 'Buka';
+      };
+
+      document.getElementById('btn-chat-toggle').onclick = () => {
+        const box = document.getElementById('chat-box');
+        box.style.display = box.style.display === 'none' ? 'block' : 'none';
+      };
+
+      document.querySelectorAll('.emoji-btn').forEach(b => {
+        b.onclick = () => sendChatOrEmoji(b.getAttribute('data-emoji'));
+      });
+
+      document.getElementById('chat-form').onsubmit = (e) => {
+        e.preventDefault();
+        const inp = document.getElementById('chat-input');
+        sendChatOrEmoji(inp.value);
+        inp.value = '';
+      };
+
+      /* ========================
+         18. GAME LOOP & AUTOSAVE
+      ======================== */
+      let lastFrame = performance.now();
+      let lastSecTick = 0;
+      let lastAutoSave = 0;
+      let lastMoveBroadcast = 0;
+
+      function updateDayNight() {
+        const cycle = (Date.now() / 1000) % 240;
+        let phase = 'Siang';
+        if (timeOverride) {
+          phase = timeOverride;
+        } else {
+          if (cycle < 60) phase = 'Pagi';
+          else if (cycle < 120) phase = 'Siang';
+          else if (cycle < 180) phase = 'Sore';
+          else phase = 'Malam';
+        }
+
+        let overlayColor = '#FFFFFF', overlayAlpha = 0, lampAlpha = 0;
+        if (phase === 'Pagi') { overlayColor = '#FDE68A'; overlayAlpha = 0.08; lampAlpha = 0; }
+        else if (phase === 'Siang') { overlayColor = '#FFFFFF'; overlayAlpha = 0; lampAlpha = 0; }
+        else if (phase === 'Sore') { overlayColor = '#C2410C'; overlayAlpha = 0.16; lampAlpha = 0.6; }
+        else if (phase === 'Malam') { overlayColor = '#0F172A'; overlayAlpha = 0.38; lampAlpha = 1; }
+
+        const ov = document.getElementById('day-night-overlay');
+        ov.setAttribute('fill', overlayColor);
+        ov.setAttribute('opacity', overlayAlpha);
+        document.getElementById('hud-time').textContent = phase;
+
+        LAMPS.forEach((_, idx) => {
+          const g = document.getElementById('lamp-glow-' + idx);
+          if (g) g.setAttribute('opacity', lampAlpha);
+        });
+      }
+
+      function renderPlayersLayer() {
+        const g = document.getElementById('layer-players');
+        const now = Date.now();
+        let html = '';
+
+        Object.values(roomPlayers).forEach(p => {
+          const isAdm = isAdminUser(p.char.name);
+          const showBubble = p.bubble && now < (p.bubbleUntil || 0);
+          html += `
+            <g transform="translate(${p.x},${p.y})">
+              ${buildFarmerSVG(p.char, 1)}
+              <rect x="-48" y="25" width="96" height="20" rx="8" fill="#F7F3E9" stroke="#2D4A22" stroke-width="1.8" opacity="0.94" />
+              <text x="0" y="39" text-anchor="middle" font-size="11" font-weight="900" fill="#24331C">
+                ${isAdm ? '[ADMIN] ' : ''}${p.char.name}
+              </text>
+              ${showBubble ? `
+                <rect x="-56" y="-68" width="112" height="28" rx="12" fill="#FFFFFF" stroke="#2D4A22" stroke-width="2" />
+                <text x="0" y="-49" text-anchor="middle" font-size="13" font-weight="800" fill="#24331C">${p.bubble.slice(0, 16)}</text>
+              ` : ''}
+            </g>
+          `;
+        });
+        g.innerHTML = html;
+      }
+
+      function gameLoop(now) {
+        if (!gameStarted) return;
+        const dt = Math.min(0.05, (now - lastFrame) / 1000);
+        lastFrame = now;
+
+        const speed = 260;
+        let dx = 0, dy = 0;
+        if (keys['w'] || keys['arrowup'] || dpadDir === 'up') dy -= 1;
+        if (keys['s'] || keys['arrowdown'] || dpadDir === 'down') dy += 1;
+        if (keys['a'] || keys['arrowleft'] || dpadDir === 'left') dx -= 1;
+        if (keys['d'] || keys['arrowright'] || dpadDir === 'right') dx += 1;
+
+        if (dx !== 0 || dy !== 0) {
+          playerState.targetX = null;
+          playerState.targetY = null;
+          document.getElementById('layer-dest').innerHTML = '';
+          const len = Math.hypot(dx, dy);
+          playerState.x += (dx / len) * speed * dt;
+          playerState.y += (dy / len) * speed * dt;
+        } else if (playerState.targetX !== null && playerState.targetY !== null) {
+          const tx = playerState.targetX - playerState.x;
+          const ty = playerState.targetY - playerState.y;
+          const dist = Math.hypot(tx, ty);
+          if (dist < 8) {
+            playerState.targetX = null;
+            playerState.targetY = null;
+            document.getElementById('layer-dest').innerHTML = '';
+          } else {
+            playerState.x += (tx / dist) * speed * dt;
+            playerState.y += (ty / dist) * speed * dt;
+          }
+        }
+
+        playerState.x = Math.max(40, Math.min(WORLD_W - 40, playerState.x));
+        playerState.y = Math.max(40, Math.min(WORLD_H - 40, playerState.y));
+
+        if (roomPlayers[myId]) {
+          roomPlayers[myId].x = playerState.x;
+          roomPlayers[myId].y = playerState.y;
+        }
+
+        Object.values(roomPlayers).forEach(p => {
+          if (!p.isBot) return;
+          const bdx = p.targetX - p.x;
+          const bdy = p.targetY - p.y;
+          const bdist = Math.hypot(bdx, bdy);
+          if (bdist < 10) {
+            if (Math.random() < 0.015) {
+              const slot = GARDEN_SLOTS[p.slotIndex];
+              p.targetX = slot.x + 80 + Math.random() * (slot.w - 160);
+              p.targetY = slot.y + 80 + Math.random() * (slot.h - 160);
+            }
+          } else {
+            p.x += (bdx / bdist) * 85 * dt;
+            p.y += (bdy / bdist) * 85 * dt;
+          }
+        });
+
+        const camX = Math.max(0, Math.min(WORLD_W - 1200, playerState.x - 600));
+        const camY = Math.max(0, Math.min(WORLD_H - 750, playerState.y - 375));
+        document.getElementById('world-layer').setAttribute('transform', `translate(${-camX}, ${-camY})`);
+
+        renderPlayersLayer();
+
+        if (sbChannel && now - lastMoveBroadcast > 120) {
+          lastMoveBroadcast = now;
+          sbChannel.send({ type: 'broadcast', event: 'move', payload: { id: myId, x: Math.round(playerState.x), y: Math.round(playerState.y) } });
+        }
+
+        if (now - lastSecTick > 1000) {
+          lastSecTick = now;
+          computeGlobalStock();
+          const rem = getRestockRemainingSec();
+          const svgTimer = document.getElementById('shop-timer-svg');
+          if (svgTimer) svgTimer.textContent = 'Restock ' + fmtTime(rem);
+          const modTimer = document.getElementById('modal-shop-timer');
+          if (modTimer) modTimer.textContent = fmtTime(rem);
+
+          checkPlotMaturity();
+          updateDayNight();
+
+          if (HARVESTERS[playerState.harvesterId].auto) {
+            const mySlot = GARDEN_SLOTS[playerState.slotIndex];
+            const nowMs = Date.now();
+            playerState.plots.forEach((p, idx) => {
+              if (p && nowMs >= p.finishAt) {
+                const px = mySlot.x + 48 + (idx % 4) * 112 + 44;
+                const py = mySlot.y + 58 + Math.floor(idx / 4) * 92 + 34;
+                if (Math.hypot(playerState.x - px, playerState.y - py) < 160) harvestPlot(idx);
+              }
+            });
+          }
+        }
+
+        // Autosave tiap 15 detik
+        if (now - lastAutoSave > 15000) {
+          lastAutoSave = now;
+          saveCurrentAccount(false);
+        }
+
+        requestAnimationFrame(gameLoop);
+      }
+
+      window.onload = initAuthScreen;
+    })();
+  </script>
+</body>
+</html>
